@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster - Users</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="logo" href="dashboard.html">Roster</a>
+    <div class="topbar-user">
+      <a class="btn btn-quiet" href="dashboard.html">Students</a>
+      <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <h1>Users</h1>
+    </div>
+
+    <!-- 1. New student accounts waiting for the admin -->
+    <h2>Waiting for approval</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="pendingRows"></tbody>
+      </table>
+    </div>
+    <p class="empty" id="pendingEmpty" hidden>No accounts are waiting.</p>
+
+    <!-- 2. The admin adds an instructor or a doctor -->
+    <h2>Add instructor or doctor</h2>
+    <form class="add-staff-form" id="staffForm" novalidate>
+      <div class="field">
+        <label for="staffName">Full name</label>
+        <input type="text" id="staffName" placeholder="Dr. Sara Ahmed">
+      </div>
+      <div class="field">
+        <label for="staffEmail">Email</label>
+        <input type="email" id="staffEmail" placeholder="sara@school.edu">
+      </div>
+      <div class="field">
+        <label for="staffPassword">Password</label>
+        <input type="password" id="staffPassword" placeholder="At least 6 characters">
+      </div>
+      <div class="field">
+        <label for="staffRole">Role</label>
+        <select id="staffRole">
+          <option value="instructor">Instructor</option>
+          <option value="doctor">Doctor</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+    <p class="form-error" id="staffError" role="alert"></p>
+
+    <!-- 3. Everyone -->
+    <h2>All accounts</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody id="userRows"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/users.js"></script>
+</body>
+</html>

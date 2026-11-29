@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster - Students</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Top bar ===== -->
+  <header class="topbar">
+    <a class="logo" href="dashboard.html">Roster</a>
+
+    <div class="topbar-user">
+      <span class="avatar" id="userInitials"></span>
+      <div class="topbar-user-text">
+        <strong id="userName"></strong>
+        <span id="userRole"></span>
+      </div>
+      <a class="btn btn-quiet" href="users.html" id="usersLink">Manage users</a>
+      <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+
+    <!-- ===== Title + main action ===== -->
+    <div class="page-head">
+      <h1>Students</h1>
+      <button type="button" class="btn btn-primary" id="addButton">Add student</button>
+    </div>
+
+    <!-- ===== Summary: numbers on the left, departments on the right ===== -->
+    <section class="summary" aria-label="Summary">
+      <dl class="summary-numbers">
+        <div>
+          <dt>students</dt>
+          <dd id="totalStudents">0</dd>
+        </div>
+        <div>
+          <dt>average GPA</dt>
+          <dd id="averageGpa">0.00</dd>
+        </div>
+        <div>
+          <dt>on the honor list (GPA 3.5+)</dt>
+          <dd id="honorStudents">0</dd>
+        </div>
+      </dl>
+
+      <div class="summary-departments">
+        <h2>Students in each department</h2>
+        <ul class="bars" id="departmentBars"></ul>
+      </div>
+    </section>
+
+    <!-- ===== Search, filter and view buttons ===== -->
+    <div class="toolbar">
+      <div class="field field-search">
+        <label for="searchInput">Search</label>
+        <input type="search" id="searchInput" placeholder="Name or email">
+      </div>
+
+      <div class="field">
+        <label for="departmentFilter">Department</label>
+        <select id="departmentFilter">
+          <option value="">All departments</option>
+          <!-- js/dashboard.js adds the departments here -->
+        </select>
+      </div>
+
+      <div class="view-switch" role="group" aria-label="View">
+        <button type="button" class="active" id="tableViewButton">Table</button>
+        <button type="button" id="cardsViewButton">Cards</button>
+      </div>
+    </div>
+
+    <!-- ===== The list of students (table view or cards view) ===== -->
+    <section class="list" id="list" data-view="table">
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Student</th>
+              <th scope="col">Department</th>
+              <th scope="col">Year</th>
+              <th scope="col">GPA</th>
+              <th scope="col"><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="studentRows"></tbody>
+        </table>
+      </div>
+
+      <div class="cards" id="studentCards"></div>
+
+      <p class="empty" id="emptyMessage" hidden></p>
+    </section>
+
+  </main>
+
+  <!-- ===== Templates: HTML that JavaScript copies once for every student ===== -->
+
+  <template id="rowTemplate">
+    <tr>
+      <td>
+        <div class="person">
+          <span class="avatar"></span>
+          <div>
+            <strong class="student-name"></strong>
+            <span class="student-email"></span>
+          </div>
+        </div>
+      </td>
+      <td class="student-department"></td>
+      <td class="student-level"></td>
+      <td>
+        <div class="gpa">
+          <span class="gpa-number"></span>
+          <span class="gpa-track"><span class="gpa-fill"></span></span>
+        </div>
+      </td>
+      <td class="actions">
+        <button type="button" class="btn btn-small edit-button">Edit</button>
+        <button type="button" class="btn btn-small btn-danger delete-button">Delete</button>
+      </td>
+    </tr>
+  </template>
+
+  <template id="cardTemplate">
+    <article class="student-card">
+      <div class="person">
+        <span class="avatar avatar-large"></span>
+        <div>
+          <strong class="student-name"></strong>
+          <span class="student-email"></span>
+        </div>
+      </div>
+      <p class="student-card-info">
+        <span class="student-department"></span>
+        <span class="student-level"></span>
+      </p>
+      <div class="gpa">
+        <span class="gpa-number"></span>
+        <span class="gpa-track"><span class="gpa-fill"></span></span>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn btn-small edit-button">Edit</button>
+        <button type="button" class="btn btn-small btn-danger delete-button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <template id="barTemplate">
+    <li>
+      <span class="bar-name"></span>
+      <span class="bar-track"><span class="bar-fill"></span></span>
+      <span class="bar-count"></span>
+    </li>
+  </template>
+
+  <!-- ===== Pop-up form: add or edit a student ===== -->
+  <dialog id="studentDialog" aria-labelledby="dialogTitle">
+    <form id="studentForm" novalidate>
+      <h2 id="dialogTitle">Add student</h2>
+
+      <div class="field">
+        <label for="studentName">Full name</label>
+        <input type="text" id="studentName" placeholder="Sara Ahmed">
+      </div>
+
+      <div class="field">
+        <label for="studentEmail">Email</label>
+        <input type="email" id="studentEmail" placeholder="sara.ahmed@student.edu">
+      </div>
+
+      <div class="field">
+        <label for="studentDepartment">Department</label>
+        <select id="studentDepartment">
+          <option value="">Choose a department</option>
+        </select>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="studentLevel">Year</label>
+          <select id="studentLevel">
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="studentGpa">GPA (0 to 4)</label>
+          <input type="number" id="studentGpa" min="0" max="4" step="0.01" placeholder="3.50">
+        </div>
+      </div>
+
+      <p class="form-error" id="studentFormError" role="alert"></p>
+
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-quiet" id="cancelButton">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="saveButton">Add student</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Pop-up: confirm before deleting ===== -->
+  <dialog id="deleteDialog" aria-labelledby="deleteTitle">
+    <div class="dialog-content">
+      <h2 id="deleteTitle">Delete student</h2>
+      <p id="deleteText"></p>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-quiet" id="keepButton">Cancel</button>
+        <button type="button" class="btn btn-danger-solid" id="confirmDeleteButton">Delete student</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ===== Small message that appears after an action ===== -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>

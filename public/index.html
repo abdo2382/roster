@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster - Sign in</title>
+
+  <!-- Fonts from Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="login">
+
+    <!-- Left side: the name of the app and a staff card that fills in as you type -->
+    <section class="login-art">
+      <a class="logo logo-light" href="index.html">Roster</a>
+
+      <!-- Decoration only, so screen readers skip it (aria-hidden) -->
+      <div class="lanyard" aria-hidden="true">
+        <div class="id-card">
+          <div class="id-card-top">
+            <span>Roster University</span>
+            <span>Roster pass</span>
+          </div>
+          <div class="id-card-body">
+            <span class="avatar avatar-large" id="cardInitials">?</span>
+            <div>
+              <p class="id-card-name" id="cardName">Your name</p>
+              <p class="id-card-email" id="cardEmail">you@school.edu</p>
+            </div>
+          </div>
+          <div class="id-card-barcode"></div>
+        </div>
+      </div>
+
+      <div class="login-intro">
+        <h1>Every student on one roster.</h1>
+        <p>Add students, update their grades and find anyone in seconds.</p>
+      </div>
+    </section>
+
+    <!-- Right side: the sign in / create account form -->
+    <section class="login-panel">
+      <div class="login-box">
+
+        <div class="tabs">
+          <button type="button" class="tab active" id="loginTab">Sign in</button>
+          <button type="button" class="tab" id="registerTab">Create account</button>
+        </div>
+
+        <h2 id="formTitle">Welcome back</h2>
+
+        <!-- novalidate: we check the fields ourselves in js/login.js -->
+        <form id="authForm" novalidate>
+
+          <!-- Only shown when creating an account -->
+          <div class="field" id="nameField" hidden>
+            <label for="name">Full name</label>
+            <input type="text" id="name" autocomplete="name" placeholder="Sara Ahmed">
+          </div>
+
+          <div class="field">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="email" placeholder="you@school.edu">
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" autocomplete="current-password" placeholder="At least 6 characters">
+          </div>
+
+          <p class="form-error" id="formError" role="alert"></p>
+          <p class="form-success" id="formSuccess" role="status"></p>
+
+          <button type="submit" class="btn btn-primary btn-wide" id="submitButton">Sign in</button>
+        </form>
+
+        <p class="demo-note">
+          Demo admin account: <strong>admin@roster.edu</strong> with password <strong>admin123</strong>
+        </p>
+
+      </div>
+    </section>
+
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

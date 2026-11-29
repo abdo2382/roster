@@ -1,0 +1,994 @@
+/* ==========================================================
+   Roster - Student Management System
+   One stylesheet for both pages (Topic 3: CSS)
+
+   1. Variables and reset        6. Summary panel
+   2. Shared pieces              7. Toolbar
+   3. Buttons and form fields    8. Table view
+   4. Sign-in page               9. Cards view
+   5. Top bar and page          10. Pop-ups and toast
+                                11. Responsive design
+   ========================================================== */
+
+
+/* ---------- 1. Variables and reset ---------- */
+
+/* CSS variables: change a color here and it changes everywhere */
+:root {
+  --ink: #1b2559;         /* dark blue, like pen ink */
+  --ink-soft: #2f3f8f;
+  --highlight: #ffd43b;   /* yellow, like a highlighter pen */
+  --highlight-dark: #f2c200;
+  --paper: #f4f5fa;       /* page background */
+  --surface: #ffffff;     /* cards, table, pop-ups */
+  --line: #dde1ee;        /* borders */
+  --text: #1a1f36;
+  --muted: #5b6482;
+  --danger: #c9343c;
+  --success: #15805a;
+  --focus: #4c6fff;
+
+  --font-title: 'Gabarito', 'Trebuchet MS', sans-serif;
+  --font-body: 'Atkinson Hyperlegible Next', 'Segoe UI', Arial, sans-serif;
+}
+
+/* Box model: padding and border are counted inside the width */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--paper);
+}
+
+h1, h2 {
+  font-family: var(--font-title);
+  line-height: 1.1;
+}
+
+/* The "hidden" attribute must always win */
+[hidden] {
+  display: none !important;
+}
+
+/* Clear outline when moving with the keyboard (Tab key) */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Text that only screen readers can "see" */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+
+/* ---------- 2. Shared pieces ---------- */
+
+/* Logo: the yellow strip looks like a highlighter mark under the word */
+.logo {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--ink);
+  text-decoration: none;
+  padding: 0 4px;
+  background: linear-gradient(transparent 58%, var(--highlight) 58%);
+}
+
+.logo-light {
+  color: var(--highlight);
+  background: none;
+}
+
+/* Round badge with the first letters of a name */
+.avatar {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  font-weight: 700;
+  font-size: 0.875rem;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.avatar-large {
+  width: 52px;
+  height: 52px;
+  font-size: 1.125rem;
+}
+
+/* One avatar color for each department (the number is set in dashboard.js) */
+.avatar.color-0 { background: #dce4ff; color: #23338f; }
+.avatar.color-1 { background: #ffe9b8; color: #7a4b00; }
+.avatar.color-2 { background: #d4f2e3; color: #0f6b48; }
+.avatar.color-3 { background: #f3dcfa; color: #7a2a91; }
+.avatar.color-4 { background: #ffdad6; color: #9a2b22; }
+
+
+/* ---------- 3. Buttons and form fields ---------- */
+
+.btn {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 10px 18px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+.btn-primary {
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.btn-primary:hover {
+  background: var(--highlight-dark);
+}
+
+.btn-quiet {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--text);
+}
+
+.btn-quiet:hover {
+  border-color: var(--muted);
+}
+
+.btn-small {
+  font-size: 0.875rem;
+  padding: 5px 12px;
+  background: transparent;
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.btn-small:hover {
+  background: var(--paper);
+}
+
+.btn-danger {
+  color: var(--danger);
+}
+
+.btn-danger-solid {
+  background: var(--danger);
+  color: #ffffff;
+}
+
+.btn-wide {
+  width: 100%;
+  padding: 13px 18px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--ink-soft);
+}
+
+/* Two fields next to each other (CSS Grid) */
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+
+/* ---------- 4. Sign-in page ---------- */
+
+/* Two columns: dark side + form side (CSS Grid) */
+.login {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  min-height: 100vh;
+}
+
+.login-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 0 56px 56px;
+  overflow: hidden;
+  color: #ffffff;
+  /* thin lines like graph paper from a school notebook */
+  background-color: var(--ink);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.login-art .logo {
+  position: absolute;
+  top: 36px;
+  left: 56px;
+}
+
+/* The strap that the staff card hangs from */
+.lanyard {
+  --strap: clamp(70px, 17vh, 180px);
+  position: relative;
+  align-self: center;
+  padding-top: var(--strap);
+  transform-origin: top center;
+  transform: rotate(-3deg);
+  animation: swing 1.8s ease-out;
+}
+
+.lanyard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 18px;
+  height: calc(var(--strap) + 22px);
+  margin-left: -9px;
+  background: var(--highlight);
+}
+
+/* The card swings a little when the page opens, then rests */
+@keyframes swing {
+  0%   { transform: rotate(-16deg); }
+  30%  { transform: rotate(9deg); }
+  55%  { transform: rotate(-7deg); }
+  78%  { transform: rotate(0deg); }
+  100% { transform: rotate(-3deg); }
+}
+
+.id-card {
+  position: relative;
+  width: 310px;
+  padding-top: 36px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 34px 60px -24px rgba(5, 8, 30, 0.75);
+}
+
+/* The hole at the top of the card where the strap goes through */
+.id-card::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  left: 50%;
+  width: 56px;
+  height: 11px;
+  margin-left: -28px;
+  border-radius: 6px;
+  background: var(--ink);
+}
+
+.id-card-top {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 20px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.id-card-body {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 20px 18px;
+}
+
+/* min-width: 0 lets long text shrink and show "..." */
+.id-card-body > div {
+  min-width: 0;
+}
+
+.id-card-name {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.id-card-name,
+.id-card-email {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.id-card-email {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* Barcode drawn with a repeating gradient - no image needed */
+.id-card-barcode {
+  height: 34px;
+  margin: 0 20px 20px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--ink) 0 2px, transparent 2px 5px,
+    var(--ink) 5px 6px, transparent 6px 9px,
+    var(--ink) 9px 13px, transparent 13px 15px
+  );
+}
+
+.login-intro {
+  margin-top: auto; /* pushes the text to the bottom of the column */
+  padding-top: 40px;
+}
+
+.login-intro h1 {
+  font-weight: 800;
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  max-width: 13ch;
+}
+
+.login-intro p {
+  margin-top: 14px;
+  max-width: 36ch;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.login-panel {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  background: var(--surface);
+}
+
+.login-box {
+  width: 100%;
+  max-width: 380px;
+}
+
+.login-box h2 {
+  font-weight: 700;
+  font-size: 1.75rem;
+  margin: 28px 0 20px;
+}
+
+.login-box form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* The two buttons that switch between "Sign in" and "Create account" */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.tab {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 9px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.tab.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(27, 37, 89, 0.18);
+}
+
+.demo-note {
+  margin-top: 24px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  background: var(--paper);
+  color: var(--muted);
+}
+
+.demo-note strong {
+  color: var(--text);
+}
+
+
+/* ---------- 5. Top bar and page ---------- */
+
+/* Flexbox: logo on the left, user on the right */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar-user-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  margin-right: 8px;
+}
+
+.topbar-user-text span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.page {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 36px 32px 80px;
+}
+
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.page-head h1 {
+  font-weight: 800;
+  font-size: 2.5rem;
+}
+
+
+/* ---------- 6. Summary panel ---------- */
+
+.summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  padding: 34px 36px;
+  border-radius: 22px;
+  background: var(--ink);
+  color: #ffffff;
+}
+
+.summary-numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+
+/* In the HTML the label comes first; column-reverse shows the number on top */
+.summary-numbers div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+}
+
+.summary-numbers dd {
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 3.25rem;
+  line-height: 1;
+  color: var(--highlight);
+}
+
+.summary-numbers dt {
+  margin-top: 8px;
+  font-size: 0.875rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.summary-departments h2 {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.bars {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+/* Each row: name | bar | number */
+.bars li {
+  display: grid;
+  grid-template-columns: 170px 1fr 20px;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.bar-name {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.bar-track {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--highlight);
+  transition: width 0.4s ease-out;
+}
+
+.bar-count {
+  font-weight: 700;
+  text-align: right;
+}
+
+
+/* ---------- 7. Toolbar ---------- */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 32px 0 16px;
+}
+
+.field-search {
+  flex: 1; /* the search box takes the free space */
+  min-width: 200px;
+  max-width: 360px;
+}
+
+.view-switch {
+  display: flex;
+  margin-left: auto;
+  padding: 4px;
+  border-radius: 11px;
+  background: #e6e9f4;
+}
+
+.view-switch button {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 7px 16px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.view-switch button.active {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+
+/* ---------- 8. Table view ---------- */
+
+/* data-view on the list decides what is visible */
+.list[data-view='table'] .cards { display: none; }
+.list[data-view='cards'] .table-wrap { display: none; }
+
+.table-wrap {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th {
+  text-align: left;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--muted);
+  padding: 13px 20px;
+  background: #fafbfe;
+  border-bottom: 1px solid var(--line);
+}
+
+td {
+  padding: 13px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tbody tr:hover {
+  background: #f8f9fe;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-email {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+/* GPA: the number + a small bar */
+.gpa {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gpa-number {
+  width: 2.5em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums; /* all digits get the same width */
+}
+
+.gpa-track {
+  width: 84px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.gpa-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ink-soft);
+}
+
+.gpa.high .gpa-fill { background: var(--success); }
+.gpa.low .gpa-fill { background: var(--danger); }
+
+.actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.empty {
+  padding: 56px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+
+/* ---------- 9. Cards view ---------- */
+
+/* Responsive grid: as many 250px columns as fit, without media queries */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+/* Each card looks like a small student ID card */
+.student-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 38px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.student-card::before {
+  content: '';
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  width: 46px;
+  height: 9px;
+  margin-left: -23px;
+  border-radius: 5px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.student-card .person > div {
+  min-width: 0;
+}
+
+.student-card .student-name,
+.student-card .student-email {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.student-card-info {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.student-card .gpa-track {
+  flex: 1;
+}
+
+.student-card .actions {
+  display: flex;
+  gap: 8px;
+}
+
+
+/* ---------- 10. Pop-ups and toast ---------- */
+
+dialog {
+  margin: auto;
+  width: min(460px, calc(100vw - 32px));
+  border: none;
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: 0 40px 80px -24px rgba(10, 15, 50, 0.55);
+}
+
+dialog[open] {
+  animation: pop 0.18s ease-out;
+}
+
+@keyframes pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* The dark layer behind an open pop-up */
+dialog::backdrop {
+  background: rgba(20, 27, 70, 0.5);
+}
+
+dialog form,
+.dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+}
+
+dialog h2 {
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  background: var(--ink);
+  color: #ffffff;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 12px);
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+
+/* ---------- 11. Responsive design ---------- */
+
+/* Tablets: one column instead of two */
+@media (max-width: 900px) {
+  .login {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .login-art {
+    padding: 28px 24px 32px;
+  }
+
+  .login-art .logo {
+    position: static;
+    align-self: flex-start;
+  }
+
+  .lanyard {
+    display: none;
+  }
+
+  .login-intro {
+    padding-top: 24px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    padding: 28px 24px;
+  }
+}
+
+/* Phones: the table becomes cards, because a wide table does not fit */
+@media (max-width: 720px) {
+  .topbar {
+    padding: 12px 16px;
+  }
+
+  .topbar-user-text {
+    display: none;
+  }
+
+  .page {
+    padding: 24px 16px 64px;
+  }
+
+  .page-head h1 {
+    font-size: 2rem;
+  }
+
+  .summary-numbers {
+    gap: 16px;
+  }
+
+  .summary-numbers dd {
+    font-size: 2.25rem;
+  }
+
+  .bars li {
+    grid-template-columns: 130px 1fr 20px;
+  }
+
+  .field-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .view-switch {
+    display: none;
+  }
+
+  .list[data-view] .table-wrap { display: none; }
+  .list[data-view] .cards { display: grid; }
+}
+
+/* People who turn off animations in their system settings get no movement */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+
+/* ---------- Added: users page, student page, success message ---------- */
+
+.form-success {
+  color: var(--success);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.form-success:empty {
+  display: none;
+}
+
+.page > h2 {
+  font-weight: 800;
+  margin: 36px 0 14px;
+}
+
+.add-staff-form {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr) auto;
+  gap: 16px;
+  align-items: end;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  background: #eef0f8;
+  color: var(--ink-soft);
+}
+
+.badge-waiting {
+  background: #fff3c4;
+  color: #7a4b00;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+@media (max-width: 900px) {
+  .add-staff-form { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 720px) {
+  .add-staff-form { grid-template-columns: 1fr; }
+}
