@@ -23,7 +23,7 @@ const studentSchema = new mongoose.Schema(
     },
     department: {
       type: String,
-      required: [true, 'Department is required'],
+      default: DEPARTMENTS[0], // Computer Science
       enum: { values: DEPARTMENTS, message: 'Choose a department from the list' },
     },
     level: {
@@ -32,15 +32,37 @@ const studentSchema = new mongoose.Schema(
       min: [1, 'Year must be between 1 and 4'],
       max: [4, 'Year must be between 1 and 4'],
     },
+    // Optional: a new student who signed up has no GPA yet
     gpa: {
       type: Number,
-      required: [true, 'GPA is required'],
+      default: null,
       min: [0, 'GPA must be between 0 and 4'],
       max: [4, 'GPA must be between 0 and 4'],
     },
+
+    // The sign-in account of this student (set when the admin approves the account)
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
+    // The subjects this student is taking now. The admin, a doctor or an instructor
+    // chooses them, so a student in Year 3 can also take a Year 2 subject they failed.
+    courses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
   },
   { timestamps: true } // adds createdAt and updatedAt automatically
 );
+
+// Make sure an approved student account has a record in the students list.
+// If a record with the same email already exists, we link it instead of making a second one.
+//   await Student.addFromAccount(user)
+studentSchema.statics.addFromAccount = async function (user) {
+  let student = await this.findOne({ $or: [{ user: user._id }, { email: user.email }] });
+  if (!student) {
+    student = await this.create({ name: user.name, email: user.email, level: user.level || 1, user: user._id });
+  } else if (!student.user) {
+    student.user = user._id;
+    await student.save();
+  }
+  return student;
+};
 
 // A model gives us the database commands: Student.find(), Student.create(), ...
 module.exports = mongoose.model('Student', studentSchema);

@@ -43,7 +43,6 @@
           <tr>
             <th scope="col">Name</th>
             <th scope="col">Email</th>
-            <th scope="col">Faculty</th>
             <th scope="col">Year</th>
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
@@ -52,9 +51,10 @@
       </table>
     </div>
     <p class="empty" id="pendingEmpty" hidden>No accounts are waiting.</p>
+    <p class="page-sub">Approving a student adds them to the Students page, where you choose their subjects.</p>
 
-    <!-- 2. The admin creates the account of an instructor or a doctor,
-            with ONE faculty and the subjects they teach in it -->
+    <!-- 2. The admin creates the account of an instructor or a doctor
+            and chooses the subjects they teach -->
     <h2>Add instructor or doctor</h2>
     <form class="panel-form" id="staffForm" novalidate>
       <div class="form-grid">
@@ -75,12 +75,6 @@
           <select id="staffRole">
             <option value="doctor">Doctor</option>
             <option value="instructor">Instructor</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="staffDepartment">Faculty</label>
-          <select id="staffDepartment">
-            <option value="">Choose a faculty</option>
           </select>
         </div>
       </div>
@@ -105,7 +99,6 @@
             <th scope="col">Name</th>
             <th scope="col">Email</th>
             <th scope="col">Role</th>
-            <th scope="col">Faculty</th>
             <th scope="col">Subjects / Year</th>
             <th scope="col">Status</th>
             <th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -116,27 +109,12 @@
     </div>
   </main>
 
-  <!-- Pop-up: change the faculty and subjects (staff) or faculty and year (student) -->
-  <dialog id="editDialog" aria-labelledby="editTitle">
+  <!-- Pop-up: change the subjects a doctor / instructor teaches -->
+  <dialog id="editDialog" class="dialog-wide" aria-labelledby="editTitle">
     <form id="editForm" novalidate>
       <h2 id="editTitle">Edit</h2>
 
-      <div class="field">
-        <label for="editDepartment">Faculty</label>
-        <select id="editDepartment"></select>
-      </div>
-
-      <div class="field" id="editLevelField">
-        <label for="editLevel">Year</label>
-        <select id="editLevel">
-          <option value="1">Year 1</option>
-          <option value="2">Year 2</option>
-          <option value="3">Year 3</option>
-          <option value="4">Year 4</option>
-        </select>
-      </div>
-
-      <fieldset class="subject-picker" id="editSubjectsField">
+      <fieldset class="subject-picker">
         <legend>Subjects they teach</legend>
         <div class="checks" id="editSubjects"></div>
       </fieldset>

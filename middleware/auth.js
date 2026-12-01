@@ -2,6 +2,7 @@
 
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const Student = require('../models/Student');
 
 // Authentication: "who are you?"
 // The browser sends the token in a header:  Authorization: Bearer <token>
@@ -24,7 +25,17 @@ async function requireLogin(req, res, next) {
       department: user.department, // the faculty (empty for the admin)
       level: user.level,           // students only
       courses: user.courses.map(String), // ids of the subjects a doctor / instructor teaches
+      enrolled: [],                      // ids of the subjects a student is taking
     };
+
+    // A student sees only the subjects on their student record (chosen by the admin or staff)
+    if (user.role === 'student') {
+      const record = await Student.findOne({ user: user._id });
+      if (record) {
+        req.user.enrolled = record.courses.map(String);
+        req.user.level = record.level;
+      }
+    }
     next();
   } catch (error) {
     res.status(401).json({ message: 'Please sign in first' });

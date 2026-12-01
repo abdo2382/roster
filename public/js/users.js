@@ -1,4 +1,4 @@
-// js/users.js - the admin page: approve students, create staff accounts, give them a faculty + subjects
+// js/users.js - the admin page: approve students, create staff accounts and choose their subjects
 
 // Only an admin can be here (the server checks this too)
 const user = getUser();
@@ -13,21 +13,14 @@ const pendingEmpty = document.getElementById('pendingEmpty');
 const userRows = document.getElementById('userRows');
 const staffForm = document.getElementById('staffForm');
 const staffError = document.getElementById('staffError');
-const staffDepartment = document.getElementById('staffDepartment');
 const staffSubjects = document.getElementById('staffSubjects');
 
 const editDialog = document.getElementById('editDialog');
 const editForm = document.getElementById('editForm');
-const editDepartment = document.getElementById('editDepartment');
 const editSubjects = document.getElementById('editSubjects');
 const editError = document.getElementById('editError');
 
 setUpTopbar(user);
-
-for (const department of DEPARTMENTS) {
-  staffDepartment.add(new Option(department));
-  editDepartment.add(new Option(department));
-}
 
 // ---------- Small helpers ----------
 
@@ -53,40 +46,6 @@ function buttonCell(buttons) {
   return td;
 }
 
-// Draws one check box for every subject of a faculty.
-// "checked" is the list of subject ids that start ticked.
-function drawSubjectChecks(container, department, checked = []) {
-  container.innerHTML = '';
-  const list = courses.filter((course) => course.department === department);
-
-  if (!department) {
-    container.textContent = 'Choose a faculty first.';
-    return;
-  }
-  if (list.length === 0) {
-    container.textContent = 'This faculty has no subjects yet. Add them on the Subjects page.';
-    return;
-  }
-
-  for (const course of list) {
-    const label = document.createElement('label');
-    label.className = 'check';
-    const box = document.createElement('input');
-    box.type = 'checkbox';
-    box.value = course._id;
-    box.checked = checked.includes(course._id);
-    const text = document.createElement('span');
-    text.textContent = course.code + ' · ' + course.name + ' (Year ' + course.level + ')';
-    label.append(box, text);
-    container.appendChild(label);
-  }
-}
-
-// The ids of the ticked check boxes
-function tickedSubjects(container) {
-  return [...container.querySelectorAll('input:checked')].map((box) => box.value);
-}
-
 function subjectCodes(ids) {
   return courses
     .filter((course) => ids.includes(course._id))
@@ -108,7 +67,6 @@ async function loadUsers() {
       const row = document.createElement('tr');
       row.appendChild(cell(u.name));
       row.appendChild(cell(u.email));
-      row.appendChild(cell(u.department || '-'));
       row.appendChild(cell(u.level ? 'Year ' + u.level : '-'));
       row.appendChild(
         buttonCell([
@@ -125,20 +83,16 @@ async function loadUsers() {
       row.appendChild(cell(u.name));
       row.appendChild(cell(u.email));
       row.appendChild(cell(roleName(u.role)));
-      row.appendChild(cell(u.department || '-'));
       row.appendChild(
         cell(isStaff ? subjectCodes(u.courses || []) || 'No subjects' : u.level ? 'Year ' + u.level : '-')
       );
       row.appendChild(cell(u.approved ? 'Approved' : 'Waiting'));
-      // The admin account cannot be edited or deleted
-      row.appendChild(
-        u.role === 'admin'
-          ? cell('')
-          : buttonCell([
-              { label: 'Edit', onClick: () => openEdit(u) },
-              { label: 'Delete', danger: true, onClick: () => remove(u) },
-            ])
-      );
+      // The admin account cannot be deleted. Only doctors and instructors have subjects to edit
+      // (a student's subjects are chosen on the Students page).
+      const buttons = [];
+      if (isStaff) buttons.push({ label: 'Subjects', onClick: () => openEdit(u) });
+      if (u.role !== 'admin') buttons.push({ label: 'Delete', danger: true, onClick: () => remove(u) });
+      row.appendChild(buttons.length ? buttonCell(buttons) : cell(''));
       userRows.appendChild(row);
     }
   } catch (error) {
@@ -150,7 +104,7 @@ async function loadUsers() {
 async function approve(u) {
   try {
     await api('/users/' + u._id + '/approve', 'PUT');
-    showToast(u.name + ' approved');
+    showToast(u.name + ' approved and added to Students');
     loadUsers();
   } catch (error) {
     showToast(error.message);
@@ -158,7 +112,8 @@ async function approve(u) {
 }
 
 async function remove(u) {
-  if (!confirm('Delete the account of ' + u.name + '?')) return;
+  const extra = u.role === 'student' && u.approved ? '\nTheir record on the Students page is deleted too.' : '';
+  if (!confirm('Delete the account of ' + u.name + '?' + extra)) return;
   try {
     await api('/users/' + u._id, 'DELETE');
     showToast('Account deleted');
@@ -170,9 +125,6 @@ async function remove(u) {
 
 // ---------- Create a doctor or instructor account ----------
 
-// When the faculty changes, show the subjects of that faculty
-staffDepartment.addEventListener('change', () => drawSubjectChecks(staffSubjects, staffDepartment.value));
-
 staffForm.addEventListener('submit', async (event) => {
   event.preventDefault();
 
@@ -181,21 +133,18 @@ staffForm.addEventListener('submit', async (event) => {
     email: document.getElementById('staffEmail').value.trim(),
     password: document.getElementById('staffPassword').value,
     role: document.getElementById('staffRole').value,
-    department: staffDepartment.value,
     courses: tickedSubjects(staffSubjects),
   };
 
   if (newUser.name.length < 3) return (staffError.textContent = 'Enter the full name (at least 3 letters).');
   if (!isEmail(newUser.email)) return (staffError.textContent = 'Enter a valid email address.');
   if (newUser.password.length < 6) return (staffError.textContent = 'The password needs at least 6 characters.');
-  if (!newUser.department) return (staffError.textContent = 'Choose the faculty they work in.');
   if (newUser.courses.length === 0) return (staffError.textContent = 'Tick at least one subject they teach.');
   staffError.textContent = '';
 
   try {
     await api('/users', 'POST', newUser);
     staffForm.reset();
-    drawSubjectChecks(staffSubjects, '');
     showToast(roleName(newUser.role) + ' account created');
     loadUsers();
   } catch (error) {
@@ -203,32 +152,21 @@ staffForm.addEventListener('submit', async (event) => {
   }
 });
 
-// ---------- Edit: faculty + subjects (staff) or faculty + year (student) ----------
+// ---------- Edit the subjects a doctor / instructor teaches ----------
 
 function openEdit(u) {
   editing = u;
-  const isStaff = u.role !== 'student';
-  document.getElementById('editTitle').textContent = 'Edit ' + u.name;
-  document.getElementById('editLevelField').hidden = isStaff;
-  document.getElementById('editSubjectsField').hidden = !isStaff;
-
-  editDepartment.value = u.department || DEPARTMENTS[0];
-  document.getElementById('editLevel').value = u.level || 1;
-  drawSubjectChecks(editSubjects, editDepartment.value, u.courses || []);
+  document.getElementById('editTitle').textContent = 'Subjects of ' + u.name;
+  drawSubjectChecklist(editSubjects, courses, u.courses || []);
   editError.textContent = '';
   editDialog.showModal();
 }
 
-editDepartment.addEventListener('change', () => drawSubjectChecks(editSubjects, editDepartment.value));
 document.getElementById('editCancel').addEventListener('click', () => editDialog.close());
 
 editForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const changes = {
-    department: editDepartment.value,
-    courses: tickedSubjects(editSubjects),
-    level: Number(document.getElementById('editLevel').value),
-  };
+  const changes = { courses: tickedSubjects(editSubjects) };
   try {
     await api('/users/' + editing._id, 'PUT', changes);
     editDialog.close();
@@ -243,7 +181,7 @@ editForm.addEventListener('submit', async (event) => {
 api('/courses')
   .then((list) => {
     courses = list;
-    drawSubjectChecks(staffSubjects, '');
+    drawSubjectChecklist(staffSubjects, courses);
     loadUsers();
   })
   .catch((error) => showToast(error.message));

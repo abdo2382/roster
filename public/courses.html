@@ -38,23 +38,17 @@
       </div>
     </div>
 
-    <!-- Only the admin sees this form: add a subject to a faculty -->
+    <!-- Only the admin sees this form: add a subject -->
     <form class="panel-form" id="courseForm" novalidate hidden>
       <h2 class="panel-title">Add a subject</h2>
       <div class="form-grid">
         <div class="field">
           <label for="courseCode">Code</label>
-          <input type="text" id="courseCode" placeholder="CS205" maxlength="9">
+          <input type="text" id="courseCode" placeholder="CS417" maxlength="9">
         </div>
         <div class="field field-span-2">
           <label for="courseName">Subject name</label>
-          <input type="text" id="courseName" placeholder="Operating Systems">
-        </div>
-        <div class="field">
-          <label for="courseDepartment">Faculty</label>
-          <select id="courseDepartment">
-            <option value="">Choose a faculty</option>
-          </select>
+          <input type="text" id="courseName" placeholder="Quantum Computing">
         </div>
         <div class="field">
           <label for="courseLevel">Year</label>
@@ -63,6 +57,13 @@
             <option value="2">Year 2</option>
             <option value="3">Year 3</option>
             <option value="4">Year 4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="courseTerm">Term</label>
+          <select id="courseTerm">
+            <option value="1">Term 1</option>
+            <option value="2">Term 2</option>
           </select>
         </div>
       </div>
@@ -74,15 +75,19 @@
 
     <div class="toolbar" id="courseToolbar" hidden>
       <div class="field">
-        <label for="courseFilter">Faculty</label>
+        <label for="courseFilter">Year</label>
         <select id="courseFilter">
-          <option value="">All faculties</option>
+          <option value="">All years</option>
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
         </select>
       </div>
     </div>
 
-    <!-- One card for every subject (js/courses.js copies the template) -->
-    <section class="subject-grid" id="courseGrid" aria-label="Subjects"></section>
+    <!-- The subjects, in groups: Year 1 - Term 1, Year 1 - Term 2, ... (js/courses.js) -->
+    <div id="courseGroups"></div>
     <p class="empty" id="courseEmpty" hidden></p>
   </main>
 
@@ -91,12 +96,52 @@
       <a class="subject-link">
         <span class="subject-code"></span>
         <strong class="subject-name"></strong>
-        <span class="subject-meta"></span>
         <span class="subject-staff"></span>
       </a>
-      <button type="button" class="btn btn-small btn-danger subject-delete">Delete</button>
+      <div class="subject-tools">
+        <button type="button" class="btn btn-small subject-edit">Edit</button>
+        <button type="button" class="btn btn-small btn-danger subject-delete">Delete</button>
+      </div>
     </article>
   </template>
+
+  <!-- Pop-up: the admin renames a subject or moves it to another year / term -->
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm" novalidate>
+      <h2 id="editTitle">Edit subject</h2>
+      <div class="field">
+        <label for="editCode">Code</label>
+        <input type="text" id="editCode" maxlength="9">
+      </div>
+      <div class="field">
+        <label for="editName">Subject name</label>
+        <input type="text" id="editName">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="editLevel">Year</label>
+          <select id="editLevel">
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editTerm">Term</label>
+          <select id="editTerm">
+            <option value="1">Term 1</option>
+            <option value="2">Term 2</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-error" id="editError" role="alert"></p>
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-quiet" id="editCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="toast" id="toast" role="status"></div>
 

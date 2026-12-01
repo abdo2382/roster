@@ -45,7 +45,7 @@ async function loadCourse() {
   document.title = 'Roster - ' + course.code + ' ' + course.name;
   document.getElementById('courseCode').textContent = course.code;
   document.getElementById('courseName').textContent = course.name;
-  document.getElementById('courseMeta').textContent = course.department + ' · Year ' + course.level;
+  document.getElementById('courseMeta').textContent = course.department + ' · ' + yearTerm(course);
   document.getElementById('courseStaff').textContent =
     course.staff.length > 0
       ? course.staff.map((person) => person.name + ' (' + roleName(person.role) + ')').join(' · ')

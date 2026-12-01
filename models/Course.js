@@ -22,7 +22,7 @@ const courseSchema = new mongoose.Schema(
     },
     department: {
       type: String,
-      required: [true, 'Faculty is required'],
+      default: DEPARTMENTS[0],
       enum: { values: DEPARTMENTS, message: 'Choose a faculty from the list' },
     },
     level: {
@@ -30,6 +30,12 @@ const courseSchema = new mongoose.Schema(
       required: [true, 'Year is required'],
       min: [1, 'Year must be between 1 and 4'],
       max: [4, 'Year must be between 1 and 4'],
+    },
+    // Every year has two terms (semesters)
+    term: {
+      type: Number,
+      default: 1,
+      enum: { values: [1, 2], message: 'Term must be 1 or 2' },
     },
   },
   { timestamps: true }

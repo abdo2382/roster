@@ -59,7 +59,7 @@
       </dl>
 
       <div class="summary-departments">
-        <h2>Students in each department</h2>
+        <h2>Students in each year</h2>
         <ul class="bars" id="departmentBars"></ul>
       </div>
     </section>
@@ -71,11 +71,14 @@
         <input type="search" id="searchInput" placeholder="Name or email">
       </div>
 
-      <div class="field" id="departmentFilterField">
-        <label for="departmentFilter">Department</label>
-        <select id="departmentFilter">
-          <option value="">All departments</option>
-          <!-- js/dashboard.js adds the departments here -->
+      <div class="field">
+        <label for="levelFilter">Year</label>
+        <select id="levelFilter">
+          <option value="">All years</option>
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
         </select>
       </div>
 
@@ -93,8 +96,8 @@
           <thead>
             <tr>
               <th scope="col">Student</th>
-              <th scope="col">Department</th>
               <th scope="col">Year</th>
+              <th scope="col">Subjects</th>
               <th scope="col">GPA</th>
               <th scope="col"><span class="visually-hidden">Actions</span></th>
             </tr>
@@ -123,8 +126,8 @@
           </div>
         </div>
       </td>
-      <td class="student-department"></td>
       <td class="student-level"></td>
+      <td class="student-subjects"></td>
       <td>
         <div class="gpa">
           <span class="gpa-number"></span>
@@ -132,6 +135,7 @@
         </div>
       </td>
       <td class="actions">
+        <button type="button" class="btn btn-small subjects-button">Subjects</button>
         <button type="button" class="btn btn-small edit-button">Edit</button>
         <button type="button" class="btn btn-small btn-danger delete-button">Delete</button>
       </td>
@@ -148,14 +152,15 @@
         </div>
       </div>
       <p class="student-card-info">
-        <span class="student-department"></span>
         <span class="student-level"></span>
+        <span class="student-subjects"></span>
       </p>
       <div class="gpa">
         <span class="gpa-number"></span>
         <span class="gpa-track"><span class="gpa-fill"></span></span>
       </div>
       <div class="actions">
+        <button type="button" class="btn btn-small subjects-button">Subjects</button>
         <button type="button" class="btn btn-small edit-button">Edit</button>
         <button type="button" class="btn btn-small btn-danger delete-button">Delete</button>
       </div>
@@ -185,13 +190,6 @@
         <input type="email" id="studentEmail" placeholder="sara.ahmed@student.edu">
       </div>
 
-      <div class="field">
-        <label for="studentDepartment">Department</label>
-        <select id="studentDepartment">
-          <option value="">Choose a department</option>
-        </select>
-      </div>
-
       <div class="field-row">
         <div class="field">
           <label for="studentLevel">Year</label>
@@ -204,7 +202,7 @@
         </div>
 
         <div class="field">
-          <label for="studentGpa">GPA (0 to 4)</label>
+          <label for="studentGpa">GPA <span class="optional">(0 to 4, optional)</span></label>
           <input type="number" id="studentGpa" min="0" max="4" step="0.01" placeholder="3.50">
         </div>
       </div>
@@ -214,6 +212,32 @@
       <div class="dialog-buttons">
         <button type="button" class="btn btn-quiet" id="cancelButton">Cancel</button>
         <button type="submit" class="btn btn-primary" id="saveButton">Add student</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ===== Pop-up: choose the subjects a student takes ===== -->
+  <dialog id="subjectsDialog" class="dialog-wide" aria-labelledby="subjectsTitle">
+    <form id="subjectsForm" novalidate>
+      <div>
+        <h2 id="subjectsTitle">Subjects</h2>
+        <p class="page-sub" id="subjectsInfo"></p>
+      </div>
+
+      <!-- Quick buttons: tick all subjects of one term of the student's year -->
+      <div class="quick-buttons">
+        <button type="button" class="btn btn-small" id="addTerm1"></button>
+        <button type="button" class="btn btn-small" id="addTerm2"></button>
+        <button type="button" class="btn btn-small btn-danger" id="clearSubjects">Untick all</button>
+      </div>
+
+      <div class="checks checks-scroll" id="subjectChecks"></div>
+
+      <p class="form-error" id="subjectsError" role="alert"></p>
+      <div class="dialog-buttons">
+        <span class="picked-count" id="pickedCount"></span>
+        <button type="button" class="btn btn-quiet" id="subjectsCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save subjects</button>
       </div>
     </form>
   </dialog>

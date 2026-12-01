@@ -178,6 +178,7 @@ What to explain:
 | GET    | `/api/students`           | Read all students                             | Admin, instructor, doctor |
 | POST   | `/api/students`           | Create a student                              | Admin, instructor, doctor |
 | PUT    | `/api/students/:id`       | Update a student                              | Admin, instructor, doctor |
+| PUT    | `/api/students/:id/courses` | Choose the subjects a student takes (any year) | Admin, instructor, doctor |
 | DELETE | `/api/students/:id`       | Delete a student                              | Admin only            |
 | GET    | `/api/users`              | List all accounts                             | Admin only            |
 | POST   | `/api/users`              | Add an instructor or a doctor (faculty + subjects) | Admin only       |
@@ -186,6 +187,7 @@ What to explain:
 | DELETE | `/api/users/:id`          | Reject / delete an account                    | Admin only            |
 | GET    | `/api/courses`            | My subjects (admin: all)                      | Signed in             |
 | POST   | `/api/courses`            | Create a subject                              | Admin only            |
+| PUT    | `/api/courses/:id`        | Rename a subject or move it to another year / term | Admin only       |
 | DELETE | `/api/courses/:id`        | Delete a subject with its content             | Admin only            |
 | GET    | `/api/courses/:id`        | One subject and its staff                     | Its staff and students |
 | GET    | `/api/courses/:id/lectures` | Lectures of a subject                       | Its staff and students |
@@ -199,16 +201,20 @@ What to explain:
 
 ## Accounts and roles
 
-- **Create account** always makes a **student** account, with a faculty and a year.
-  It cannot sign in until the admin approves it.
-- The **admin** opens **Users** to approve or reject new students, and to create the accounts
-  of **instructors** and **doctors**: each gets ONE faculty and the subjects they teach in it.
-- The admin adds and deletes **subjects** on the **Subjects** page.
-- A doctor / instructor sees only their subjects. In each one they upload lectures (PDF,
-  PowerPoint, Word, ZIP, MP4... up to 20 MB, or a link) and post announcements. They see and
-  edit only the students of their own faculty. Only the admin can delete students.
-- A student sees the subjects of their faculty and year, downloads the lectures and reads
-  the announcements.
+- The system is for **one faculty: Computer Science**. It has **4 years**, every year has
+  **2 terms**, and every term has **6 subjects** (48 subjects, listed in `config/curriculum.js`).
+  The admin can add, rename, move or delete subjects on the **Subjects** page.
+- **Create account** always makes a **student** account with a year. It cannot sign in until
+  the admin approves it. **Approving** adds the student to the **Students** page.
+- On the **Students** page the admin, a doctor or an instructor presses **Subjects** to choose
+  exactly which subjects a student takes, from **any year**. So a Year 3 student who failed a
+  Year 2 subject can take it again, and a subject can be taken away. Subjects from an earlier
+  year are shown as **carried over**.
+- The **admin** creates the accounts of **doctors** and **instructors** on the **Users** page and
+  chooses the subjects each one teaches. They upload lectures (PDF, PowerPoint, Word, ZIP, MP4...
+  up to 20 MB, or a link) and post announcements only in those subjects.
+- A student sees only the subjects chosen for them: lectures to download and announcements.
+- Only the admin can delete students (their sign-in account is deleted too).
 
 ## Voice typing (speech to text)
 

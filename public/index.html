@@ -39,8 +39,8 @@
       </div>
 
       <div class="login-intro">
-        <h1>Your whole faculty in one place.</h1>
-        <p>Lectures, announcements and students: doctors share, students keep up.</p>
+        <h1>Computer Science, in one place.</h1>
+        <p>Lectures, announcements and subjects: doctors share, students keep up.</p>
       </div>
     </section>
 
@@ -64,13 +64,11 @@
             <input type="text" id="name" autocomplete="name" placeholder="Sara Ahmed">
           </div>
 
-          <!-- Only shown when creating an account: the student's faculty and year -->
+          <!-- Only shown when creating an account: the student's year (Faculty of Computer Science) -->
           <div class="field-row" id="studyFields" hidden>
             <div class="field">
-              <label for="department">Faculty</label>
-              <select id="department">
-                <option value="">Choose</option>
-              </select>
+              <label for="faculty">Faculty</label>
+              <input type="text" id="faculty" value="Computer Science" readonly>
             </div>
             <div class="field">
               <label for="level">Year</label>

@@ -40,7 +40,7 @@ function publicUser(user) {
 
 // REGISTER
 router.post("/register", async (req, res) => {
-  const { name, email, password, department, level } = req.body || {};
+  const { name, email, password, level } = req.body || {};
 
   if (typeof password !== "string" || password.length < 6) {
     return res
@@ -48,10 +48,7 @@ router.post("/register", async (req, res) => {
       .json({ message: "Password must be at least 6 characters" });
   }
 
-  // A student chooses their faculty and year, so they see the right subjects
-  if (!DEPARTMENTS.includes(department)) {
-    return res.status(400).json({ message: "Choose your faculty" });
-  }
+  // A student chooses their year. The faculty is always Computer Science.
   if (![1, 2, 3, 4].includes(Number(level))) {
     return res.status(400).json({ message: "Choose your year (1 to 4)" });
   }
@@ -65,7 +62,7 @@ router.post("/register", async (req, res) => {
     name,
     email,
     password: hashedPassword,
-    department,
+    department: DEPARTMENTS[0],
     level: Number(level),
   });
 
@@ -102,7 +99,8 @@ router.post("/login", async (req, res) => {
 // ME - the browser asks this when a page opens, so changes made by the admin show at once
 router.get("/me", requireLogin, async (req, res) => {
   const user = await User.findById(req.user.id);
-  res.json(publicUser(user));
+  // A student's year comes from their record in the students list (staff may change it)
+  res.json({ ...publicUser(user), level: req.user.level });
 });
 
 module.exports = router;

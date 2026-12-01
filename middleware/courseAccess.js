@@ -1,8 +1,9 @@
 // middleware/courseAccess.js - who may see or change a subject (Topic 8: Authorization)
 //
 //   admin               -> every subject
-//   doctor / instructor -> only the subjects the admin gave them, inside their own faculty
-//   student             -> read only: the subjects of their faculty and their year
+//   doctor / instructor -> only the subjects the admin gave them
+//   student             -> read only: the subjects on their student record (they can be from
+//                          an earlier year, for example a Year 2 subject they failed)
 
 const Course = require('../models/Course');
 
@@ -10,28 +11,20 @@ const Course = require('../models/Course');
 function canManageCourse(user, course) {
   if (user.role === 'admin') return true;
   if (user.role !== 'doctor' && user.role !== 'instructor') return false;
-  return course.department === user.department && user.courses.includes(String(course._id));
+  return user.courses.includes(String(course._id));
 }
 
 // Can this user see the lectures and announcements of this subject?
 function canViewCourse(user, course) {
   if (canManageCourse(user, course)) return true;
-  return (
-    user.role === 'student' &&
-    course.department === user.department &&
-    course.level === user.level
-  );
+  return user.role === 'student' && user.enrolled.includes(String(course._id));
 }
 
 // The MongoDB filter for "the subjects this user can see"
 function visibleCoursesFilter(user) {
   if (user.role === 'admin') return {};
-  // An old account with no faculty yet sees nothing (an undefined value would match everything)
-  if (!user.department) return { _id: null };
-  if (user.role === 'student') {
-    return user.level ? { department: user.department, level: user.level } : { _id: null };
-  }
-  return { _id: { $in: user.courses }, department: user.department };
+  if (user.role === 'student') return { _id: { $in: user.enrolled } };
+  return { _id: { $in: user.courses } };
 }
 
 // Route middleware: load the subject from :courseId and check the user may use it.

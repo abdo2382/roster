@@ -2,6 +2,7 @@
 //
 //   GET    /api/courses                          -> the subjects I can see
 //   POST   /api/courses                          -> create a subject            (admin)
+//   PUT    /api/courses/:courseId                -> change a subject            (admin)
 //   DELETE /api/courses/:courseId                -> delete a subject            (admin)
 //   GET    /api/courses/:courseId                -> one subject + its staff
 //   GET    /api/courses/:courseId/lectures       -> lectures of a subject
@@ -14,6 +15,7 @@ const Course = require('../models/Course');
 const Lecture = require('../models/Lecture');
 const Announcement = require('../models/Announcement');
 const User = require('../models/User');
+const Student = require('../models/Student');
 const { requireLogin, requireAdmin } = require('../middleware/auth');
 const { loadCourse, visibleCoursesFilter, canManageCourse } = require('../middleware/courseAccess');
 const { upload, saveFile, deleteFile } = require('../config/files');
@@ -31,22 +33,35 @@ async function withStaff(courses) {
   return courses.map((course) => ({
     ...course.toObject(),
     staff: staff
-      .filter((person) => person.department === course.department && person.courses.some((id) => id.equals(course._id)))
+      .filter((person) => person.courses.some((id) => id.equals(course._id)))
       .map((person) => ({ _id: person._id, name: person.name, role: person.role })),
   }));
 }
 
-// LIST - the subjects this user can see (admin: all, staff: theirs, student: their year)
+// LIST - the subjects this user can see (admin: all, staff: theirs, student: the ones they take).
+// ?all=1 lets the admin, a doctor or an instructor get EVERY subject, to choose a student's subjects.
 router.get('/', async (req, res) => {
-  const courses = await Course.find(visibleCoursesFilter(req.user)).sort({ department: 1, level: 1, code: 1 });
+  const wantsAll = req.query.all === '1' && req.user.role !== 'student';
+  const filter = wantsAll ? {} : visibleCoursesFilter(req.user);
+  const courses = await Course.find(filter).sort({ level: 1, term: 1, code: 1 });
   res.json(await withStaff(courses));
 });
 
 // CREATE - only the admin adds subjects
 router.post('/', requireAdmin, async (req, res) => {
-  const { code, name, department, level } = req.body || {};
-  const course = await Course.create({ code, name, department, level });
+  const { code, name, level, term } = req.body || {};
+  const course = await Course.create({ code, name, level, term });
   res.status(201).json(course);
+});
+
+// EDIT - rename a subject or move it to another year / term
+router.put('/:courseId', requireAdmin, async (req, res) => {
+  const course = await Course.findById(req.params.courseId);
+  if (!course) return res.status(404).json({ message: 'Subject not found' });
+  const { code, name, level, term } = req.body || {};
+  Object.assign(course, { code, name, level, term });
+  await course.save(); // runs the schema rules again
+  res.json(course);
 });
 
 // DELETE - removes the subject with all its lectures (and files) and announcements
@@ -59,6 +74,7 @@ router.delete('/:courseId', requireAdmin, async (req, res) => {
   await Lecture.deleteMany({ course: course._id });
   await Announcement.deleteMany({ course: course._id });
   await User.updateMany({ courses: course._id }, { $pull: { courses: course._id } });
+  await Student.updateMany({ courses: course._id }, { $pull: { courses: course._id } });
   await course.deleteOne();
 
   res.json({ message: 'Subject deleted' });

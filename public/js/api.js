@@ -1,13 +1,7 @@
 // js/api.js - small helpers used by every page (Topic 5: HTTP, AJAX & JSON)
 
-// The faculties of the university (the server has the same list in config/departments.js)
-const DEPARTMENTS = [
-  'Computer Science',
-  'Information Systems',
-  'Software Engineering',
-  'Artificial Intelligence',
-  'Cybersecurity',
-];
+// The faculty of the university (the server has the same list in config/departments.js)
+const DEPARTMENTS = ['Computer Science'];
 
 // ---------- Talking to the server ----------
 
@@ -162,6 +156,64 @@ function formatDate(text) {
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
   return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+// ---------- Subjects ----------
+
+// { level: 2, term: 1 } -> "Year 2 · Term 1"
+function yearTerm(course) {
+  return 'Year ' + course.level + ' · Term ' + (course.term || 1);
+}
+
+// Sorts subjects by year, then term, then code
+function sortCourses(courses) {
+  return [...courses].sort(
+    (a, b) => a.level - b.level || (a.term || 1) - (b.term || 1) || a.code.localeCompare(b.code)
+  );
+}
+
+// Draws one check box for every subject, in groups: "Year 1 · Term 1", "Year 1 · Term 2", ...
+// "checked" is the list of subject ids that start ticked.
+function drawSubjectChecklist(container, courses, checked = []) {
+  container.innerHTML = '';
+  if (courses.length === 0) {
+    container.textContent = 'There are no subjects yet. Add them on the Subjects page.';
+    return;
+  }
+
+  let group = null;
+  let lastTitle = '';
+  for (const course of sortCourses(courses)) {
+    const title = yearTerm(course);
+    if (title !== lastTitle) {
+      group = document.createElement('div');
+      group.className = 'check-group';
+      group.dataset.level = course.level;
+      group.dataset.term = course.term || 1;
+      const heading = document.createElement('p');
+      heading.className = 'check-group-title';
+      heading.textContent = title;
+      group.appendChild(heading);
+      container.appendChild(group);
+      lastTitle = title;
+    }
+
+    const label = document.createElement('label');
+    label.className = 'check';
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.value = course._id;
+    box.checked = checked.includes(course._id);
+    const text = document.createElement('span');
+    text.textContent = course.code + ' · ' + course.name;
+    label.append(box, text);
+    group.appendChild(label);
+  }
+}
+
+// The ids of the ticked check boxes
+function tickedSubjects(container) {
+  return [...container.querySelectorAll('input:checked')].map((box) => box.value);
 }
 
 // ---------- Toast: a short message at the bottom of the screen ----------

@@ -1,5 +1,5 @@
 // js/student.js - the page a student sees after signing in:
-// the subjects of their faculty and year, and the newest announcements from them.
+// the subjects they take (chosen by the admin or their doctors) and the newest announcements.
 
 const user = getUser();
 
@@ -20,9 +20,19 @@ async function loadCourses() {
   const template = document.getElementById('courseTemplate');
   grid.innerHTML = '';
 
-  for (const course of courses) {
+  for (const course of sortCourses(courses)) {
     const copy = template.content.cloneNode(true);
-    copy.querySelector('.subject-card').classList.add('color-' + DEPARTMENTS.indexOf(course.department));
+    copy.querySelector('.subject-card').classList.add('color-' + (course.level - 1));
+
+    // A subject from an earlier year (for example one the student failed) is "carried over"
+    const meta = copy.querySelector('.subject-meta');
+    meta.textContent = yearTerm(course);
+    if (course.level < user.level) {
+      const badge = document.createElement('span');
+      badge.className = 'badge badge-waiting';
+      badge.textContent = 'Carried over';
+      meta.append(' ', badge);
+    }
     copy.querySelector('.subject-link').href = 'course.html?id=' + course._id;
     copy.querySelector('.subject-code').textContent = course.code;
     copy.querySelector('.subject-name').textContent = course.name;
@@ -33,9 +43,7 @@ async function loadCourses() {
 
   const empty = document.getElementById('courseEmpty');
   empty.hidden = courses.length > 0;
-  empty.textContent = user.department
-    ? 'There are no subjects for your year yet.'
-    : 'Your faculty and year are not set yet. Ask the admin to set them.';
+  empty.textContent = 'You have no subjects yet. The admin or your doctors will add them.';
 }
 
 async function loadAnnouncements() {
