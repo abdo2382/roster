@@ -62,8 +62,17 @@
         <div class="field">
           <label for="courseTerm">Term</label>
           <select id="courseTerm">
-            <option value="1">Term 1</option>
-            <option value="2">Term 2</option>
+            <option value="1">First term</option>
+            <option value="2">Second term</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="courseCredits">Credit hours</label>
+          <select id="courseCredits">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
           </select>
         </div>
       </div>
@@ -86,24 +95,10 @@
       </div>
     </div>
 
-    <!-- The subjects, in groups: Year 1 - Term 1, Year 1 - Term 2, ... (js/courses.js) -->
+    <!-- The subjects, one group for every term (js/subjects.js draws them) -->
     <div id="courseGroups"></div>
     <p class="empty" id="courseEmpty" hidden></p>
   </main>
-
-  <template id="courseTemplate">
-    <article class="subject-card">
-      <a class="subject-link">
-        <span class="subject-code"></span>
-        <strong class="subject-name"></strong>
-        <span class="subject-staff"></span>
-      </a>
-      <div class="subject-tools">
-        <button type="button" class="btn btn-small subject-edit">Edit</button>
-        <button type="button" class="btn btn-small btn-danger subject-delete">Delete</button>
-      </div>
-    </article>
-  </template>
 
   <!-- Pop-up: the admin renames a subject or moves it to another year / term -->
   <dialog id="editDialog" aria-labelledby="editTitle">
@@ -130,10 +125,19 @@
         <div class="field">
           <label for="editTerm">Term</label>
           <select id="editTerm">
-            <option value="1">Term 1</option>
-            <option value="2">Term 2</option>
+            <option value="1">First term</option>
+            <option value="2">Second term</option>
           </select>
         </div>
+      </div>
+      <div class="field">
+        <label for="editCredits">Credit hours</label>
+        <select id="editCredits">
+          <option value="1">1</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+        </select>
       </div>
       <p class="form-error" id="editError" role="alert"></p>
       <div class="dialog-buttons">
@@ -146,6 +150,7 @@
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/api.js"></script>
+  <script src="js/subjects.js"></script>
   <script src="js/courses.js"></script>
 </body>
 </html>

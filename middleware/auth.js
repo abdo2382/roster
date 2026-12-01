@@ -26,12 +26,14 @@ async function requireLogin(req, res, next) {
       level: user.level,           // students only
       courses: user.courses.map(String), // ids of the subjects a doctor / instructor teaches
       enrolled: [],                      // ids of the subjects a student is taking
+      studentId: null,                   // the student's record in the students list
     };
 
     // A student sees only the subjects on their student record (chosen by the admin or staff)
     if (user.role === 'student') {
       const record = await Student.findOne({ user: user._id });
       if (record) {
+        req.user.studentId = record._id;
         req.user.enrolled = record.courses.map(String);
         req.user.level = record.level;
       }

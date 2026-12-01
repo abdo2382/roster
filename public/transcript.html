@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster - My grades</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="logo" href="student.html">Roster</a>
+
+    <nav class="topbar-links" aria-label="Main">
+      <a href="student.html" data-only="student">My subjects</a>
+      <a href="transcript.html" data-only="student">My grades</a>
+    </nav>
+
+    <div class="topbar-user">
+      <span class="avatar" id="userInitials"></span>
+      <div class="topbar-user-text">
+        <strong id="userName"></strong>
+        <span id="userRole"></span>
+      </div>
+      <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1>My grades</h1>
+        <p class="page-sub">Your transcript: every subject whose grades your doctors have published.</p>
+      </div>
+    </div>
+
+    <!-- GPA and credit hours (js/transcript.js fills them) -->
+    <dl class="transcript-summary">
+      <div>
+        <dt>GPA (out of 4)</dt>
+        <dd id="gpa">-</dd>
+      </div>
+      <div>
+        <dt>Credit hours passed</dt>
+        <dd id="creditsEarned">0</dd>
+      </div>
+      <div>
+        <dt>Subjects graded</dt>
+        <dd id="subjectsGraded">0</dd>
+      </div>
+    </dl>
+
+    <!-- One table for every term -->
+    <div id="transcriptGroups"></div>
+    <p class="empty" id="transcriptEmpty" hidden>No grades are published yet.</p>
+
+    <p class="item-meta" id="scaleNote">
+      GPA = (grade points x credit hours) of every subject, divided by all the credit hours.
+      A = 4.0, B = 3.0, C = 2.0, D = 1.0, F = 0. You pass a subject with 60 or more.
+    </p>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/subjects.js"></script>
+  <script src="js/transcript.js"></script>
+</body>
+</html>

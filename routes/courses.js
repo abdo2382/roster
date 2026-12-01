@@ -3,7 +3,7 @@
 //   GET    /api/courses                          -> the subjects I can see
 //   POST   /api/courses                          -> create a subject            (admin)
 //   PUT    /api/courses/:courseId                -> change a subject            (admin)
-//   DELETE /api/courses/:courseId                -> delete a subject            (admin)
+//   DELETE /api/courses/:courseId                -> delete a subject and all its content (admin)
 //   GET    /api/courses/:courseId                -> one subject + its staff
 //   GET    /api/courses/:courseId/lectures       -> lectures of a subject
 //   POST   /api/courses/:courseId/lectures       -> upload a lecture            (its staff, admin)
@@ -16,6 +16,10 @@ const Lecture = require('../models/Lecture');
 const Announcement = require('../models/Announcement');
 const User = require('../models/User');
 const Student = require('../models/Student');
+const Assignment = require('../models/Assignment');
+const Submission = require('../models/Submission');
+const Attendance = require('../models/Attendance');
+const Grade = require('../models/Grade');
 const { requireLogin, requireAdmin } = require('../middleware/auth');
 const { loadCourse, visibleCoursesFilter, canManageCourse } = require('../middleware/courseAccess');
 const { upload, saveFile, deleteFile } = require('../config/files');
@@ -23,18 +27,29 @@ const { upload, saveFile, deleteFile } = require('../config/files');
 const router = express.Router();
 router.use(requireLogin);
 
-// Adds "staff" (the doctors and instructors of each subject) to a list of subjects
-async function withStaff(courses) {
+// Adds to every subject: its staff (doctors and instructors), how many lectures, announcements
+// and assignments it has, and how many handed-in files still need a mark.
+// A few queries for the whole list, then we count in JavaScript.
+async function withDetails(courses) {
   const ids = courses.map((course) => course._id);
   const staff = await User.find({ courses: { $in: ids }, role: { $in: ['doctor', 'instructor'] } })
-    .select('name role courses department')
+    .select('name role courses')
     .sort({ role: 1, name: 1 });
+  const lectures = await Lecture.find({ course: { $in: ids } }).select('course');
+  const announcements = await Announcement.find({ course: { $in: ids } }).select('course');
+  const assignments = await Assignment.find({ course: { $in: ids } }).select('course');
+  const toMark = await Submission.find({ course: { $in: ids }, mark: null }).select('course');
+  const count = (list, course) => list.filter((item) => item.course.equals(course._id)).length;
 
   return courses.map((course) => ({
     ...course.toObject(),
     staff: staff
       .filter((person) => person.courses.some((id) => id.equals(course._id)))
       .map((person) => ({ _id: person._id, name: person.name, role: person.role })),
+    lectureCount: count(lectures, course),
+    announcementCount: count(announcements, course),
+    assignmentCount: count(assignments, course),
+    toMarkCount: count(toMark, course),
   }));
 }
 
@@ -44,13 +59,13 @@ router.get('/', async (req, res) => {
   const wantsAll = req.query.all === '1' && req.user.role !== 'student';
   const filter = wantsAll ? {} : visibleCoursesFilter(req.user);
   const courses = await Course.find(filter).sort({ level: 1, term: 1, code: 1 });
-  res.json(await withStaff(courses));
+  res.json(await withDetails(courses));
 });
 
 // CREATE - only the admin adds subjects
 router.post('/', requireAdmin, async (req, res) => {
-  const { code, name, level, term } = req.body || {};
-  const course = await Course.create({ code, name, level, term });
+  const { code, name, level, term, credits } = req.body || {};
+  const course = await Course.create({ code, name, level, term, credits });
   res.status(201).json(course);
 });
 
@@ -58,8 +73,8 @@ router.post('/', requireAdmin, async (req, res) => {
 router.put('/:courseId', requireAdmin, async (req, res) => {
   const course = await Course.findById(req.params.courseId);
   if (!course) return res.status(404).json({ message: 'Subject not found' });
-  const { code, name, level, term } = req.body || {};
-  Object.assign(course, { code, name, level, term });
+  const { code, name, level, term, credits } = req.body || {};
+  Object.assign(course, { code, name, level, term, credits });
   await course.save(); // runs the schema rules again
   res.json(course);
 });
@@ -69,10 +84,14 @@ router.delete('/:courseId', requireAdmin, async (req, res) => {
   const course = await Course.findById(req.params.courseId);
   if (!course) return res.status(404).json({ message: 'Subject not found' });
 
-  const lectures = await Lecture.find({ course: course._id });
-  for (const lecture of lectures) await deleteFile(lecture.fileId);
-  await Lecture.deleteMany({ course: course._id });
+  // Delete every file of the subject (lectures, assignment sheets, handed-in work)
+  for (const Model of [Lecture, Assignment, Submission]) {
+    for (const item of await Model.find({ course: course._id })) await deleteFile(item.fileId);
+    await Model.deleteMany({ course: course._id });
+  }
   await Announcement.deleteMany({ course: course._id });
+  await Attendance.deleteMany({ course: course._id });
+  await Grade.deleteMany({ course: course._id });
   await User.updateMany({ courses: course._id }, { $pull: { courses: course._id } });
   await Student.updateMany({ courses: course._id }, { $pull: { courses: course._id } });
   await course.deleteOne();
@@ -82,7 +101,7 @@ router.delete('/:courseId', requireAdmin, async (req, res) => {
 
 // ONE SUBJECT - with its staff and whether I can add content to it
 router.get('/:courseId', loadCourse('view'), async (req, res) => {
-  const [course] = await withStaff([req.course]);
+  const [course] = await withDetails([req.course]);
   res.json({ ...course, canManage: canManageCourse(req.user, req.course) });
 });
 
@@ -91,7 +110,7 @@ router.get('/:courseId', loadCourse('view'), async (req, res) => {
 router.get('/:courseId/lectures', loadCourse('view'), async (req, res) => {
   const lectures = await Lecture.find({ course: req.course._id })
     .populate('uploadedBy', 'name role')
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: 1 }); // oldest first: Lecture 1, Lecture 2, ...
   res.json(lectures);
 });
 
@@ -129,7 +148,7 @@ router.post('/:courseId/lectures', loadCourse('manage'), upload.single('file'), 
 router.get('/:courseId/announcements', loadCourse('view'), async (req, res) => {
   const announcements = await Announcement.find({ course: req.course._id })
     .populate('author', 'name role')
-    .sort({ createdAt: -1 });
+    .sort({ createdAt: -1 }); // newest first
   res.json(announcements);
 });
 

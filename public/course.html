@@ -19,6 +19,7 @@
       <a href="dashboard.html" data-only="admin doctor instructor">Students</a>
       <a href="users.html" data-only="admin">Users</a>
       <a href="student.html" data-only="student">My subjects</a>
+      <a href="transcript.html" data-only="student">My grades</a>
     </nav>
 
     <div class="topbar-user">
@@ -34,23 +35,40 @@
   <main class="page">
     <a class="back-link" id="backLink" href="courses.html">&larr; All subjects</a>
 
-    <!-- The subject: code, name, faculty, year and who teaches it -->
-    <div class="subject-head">
+    <!-- The subject's cover: the same color as its card (one color for each year) -->
+    <header class="subject-banner" id="banner">
       <span class="subject-code" id="courseCode"></span>
       <h1 id="courseName">Loading...</h1>
-      <p class="subject-meta" id="courseMeta"></p>
-      <p class="subject-staff" id="courseStaff"></p>
+      <p id="courseMeta"></p>
+    </header>
+
+    <!-- The tabs, like the dividers in a notebook. js/course.js shows one panel at a time. -->
+    <div class="subject-tabs" role="tablist" aria-label="Subject content">
+      <button type="button" role="tab" data-tab="lectures" aria-controls="lecturesPanel" aria-selected="true">
+        Lectures <span class="tab-count" id="lectureCount"></span>
+      </button>
+      <button type="button" role="tab" data-tab="announcements" aria-controls="announcementsPanel" aria-selected="false">
+        Announcements <span class="tab-count" id="announcementCount"></span>
+      </button>
+      <button type="button" role="tab" data-tab="assignments" aria-controls="assignmentsPanel" aria-selected="false">
+        Assignments <span class="tab-count" id="assignmentCount"></span>
+      </button>
+      <button type="button" role="tab" data-tab="attendance" aria-controls="attendancePanel" aria-selected="false">
+        Attendance
+      </button>
+      <button type="button" role="tab" data-tab="grades" aria-controls="gradesPanel" aria-selected="false">
+        Grades
+      </button>
     </div>
 
-    <div class="subject-columns">
+    <!-- ===== Tab 1: Lectures ===== -->
+    <section class="tab-panel" id="lecturesPanel" role="tabpanel" aria-label="Lectures">
 
-      <!-- ===== Lectures ===== -->
-      <section aria-labelledby="lecturesTitle">
-        <h2 id="lecturesTitle">Lectures</h2>
-
-        <!-- Only the subject's doctor / instructor (and the admin) see this form -->
-        <form class="panel-form" id="lectureForm" novalidate hidden>
-          <h3 class="panel-title">Upload lecture content</h3>
+      <!-- <details> opens and closes by itself, no JavaScript needed.
+           Only the subject's doctor / instructor (and the admin) see it. -->
+      <details class="add-box" id="lectureBox" hidden>
+        <summary>Upload a lecture</summary>
+        <form id="lectureForm" novalidate>
           <div class="field">
             <label for="lectureTitle">Title</label>
             <input type="text" id="lectureTitle" placeholder="Lecture 3: Linked lists" maxlength="150" dir="auto">
@@ -59,31 +77,34 @@
             <label for="lectureDescription">Notes for students <span class="optional">(optional)</span></label>
             <textarea id="lectureDescription" rows="2" dir="auto" maxlength="2000"></textarea>
           </div>
-          <div class="field">
-            <label for="lectureFile">File <span class="optional">(PDF, PowerPoint, Word, ZIP, MP4... up to 20 MB)</span></label>
-            <input type="file" id="lectureFile"
-              accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.png,.jpg,.jpeg,.mp4,.mp3">
-          </div>
-          <div class="field">
-            <label for="lectureLink">Or a link <span class="optional">(YouTube, Google Drive...)</span></label>
-            <input type="url" id="lectureLink" placeholder="https://">
+          <div class="field-row">
+            <div class="field">
+              <label for="lectureFile">File <span class="optional">(PDF, slides, Word, ZIP, video, up to 20 MB)</span></label>
+              <input type="file" id="lectureFile"
+                accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.zip,.txt,.png,.jpg,.jpeg,.mp4,.mp3">
+            </div>
+            <div class="field">
+              <label for="lectureLink">Or a link <span class="optional">(YouTube, Google Drive)</span></label>
+              <input type="url" id="lectureLink" placeholder="https://">
+            </div>
           </div>
           <p class="form-error" id="lectureError" role="alert"></p>
           <div class="form-end">
-            <button type="submit" class="btn btn-primary" id="lectureButton">Upload</button>
+            <button type="submit" class="btn btn-primary" id="lectureButton">Upload lecture</button>
           </div>
         </form>
+      </details>
 
-        <ul class="item-list" id="lectureList"></ul>
-        <p class="empty empty-small" id="lectureEmpty" hidden>No lectures yet.</p>
-      </section>
+      <ol class="lecture-list" id="lectureList"></ol>
+      <p class="empty" id="lectureEmpty" hidden>No lectures yet.</p>
+    </section>
 
-      <!-- ===== Announcements ===== -->
-      <section aria-labelledby="announcementsTitle">
-        <h2 id="announcementsTitle">Announcements</h2>
+    <!-- ===== Tab 2: Announcements ===== -->
+    <section class="tab-panel" id="announcementsPanel" role="tabpanel" aria-label="Announcements" hidden>
 
-        <form class="panel-form" id="announcementForm" novalidate hidden>
-          <h3 class="panel-title">New announcement</h3>
+      <details class="add-box" id="announcementBox" hidden>
+        <summary>Write an announcement</summary>
+        <form id="announcementForm" novalidate>
           <div class="field">
             <label for="announcementTitle">Title</label>
             <input type="text" id="announcementTitle" placeholder="Quiz next week" maxlength="150" dir="auto">
@@ -95,7 +116,7 @@
           </div>
 
           <!-- Voice typing (speech to text) with the browser's Web Speech API, see js/voice.js -->
-          <div class="voice" id="voiceBar">
+          <div class="voice">
             <button type="button" class="mic-button" id="micButton" aria-pressed="false">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
                 <path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-2.08A7 7 0 0 0 19 12h-2Z"/>
@@ -115,17 +136,99 @@
             <button type="submit" class="btn btn-primary">Post announcement</button>
           </div>
         </form>
+      </details>
 
-        <ul class="item-list" id="announcementList"></ul>
-        <p class="empty empty-small" id="announcementEmpty" hidden>No announcements yet.</p>
-      </section>
-    </div>
+      <ul class="post-list" id="announcementList"></ul>
+      <p class="empty" id="announcementEmpty" hidden>No announcements yet.</p>
+    </section>
+    <!-- ===== Tab 3: Assignments (js/assignments.js) ===== -->
+    <section class="tab-panel" id="assignmentsPanel" role="tabpanel" aria-label="Assignments" hidden>
+
+      <details class="add-box" id="assignmentBox" hidden>
+        <summary>Give an assignment</summary>
+        <form id="assignmentForm" novalidate>
+          <div class="field">
+            <label for="assignmentTitle">Title</label>
+            <input type="text" id="assignmentTitle" placeholder="Sheet 2: Subnetting" maxlength="150" dir="auto">
+          </div>
+          <div class="field">
+            <label for="assignmentInstructions">Instructions <span class="optional">(optional)</span></label>
+            <textarea id="assignmentInstructions" rows="3" dir="auto" maxlength="3000"></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="assignmentDue">Deadline</label>
+              <input type="datetime-local" id="assignmentDue">
+            </div>
+            <div class="field">
+              <label for="assignmentMax">Full mark</label>
+              <input type="number" id="assignmentMax" min="1" max="100" value="10">
+            </div>
+          </div>
+          <div class="field">
+            <label for="assignmentFile">Assignment sheet <span class="optional">(optional)</span></label>
+            <input type="file" id="assignmentFile" accept=".pdf,.doc,.docx,.ppt,.pptx,.zip,.txt,.png,.jpg,.jpeg">
+          </div>
+          <p class="form-error" id="assignmentError" role="alert"></p>
+          <div class="form-end">
+            <button type="submit" class="btn btn-primary" id="assignmentButton">Give assignment</button>
+          </div>
+        </form>
+      </details>
+
+      <ul class="assignment-list" id="assignmentList"></ul>
+      <p class="empty" id="assignmentEmpty" hidden>No assignments yet.</p>
+    </section>
+
+    <!-- ===== Tab 4: Attendance (js/attendance.js) ===== -->
+    <section class="tab-panel" id="attendancePanel" role="tabpanel" aria-label="Attendance" hidden>
+
+      <details class="add-box" id="attendanceBox" hidden>
+        <summary>Take attendance</summary>
+        <form id="attendanceForm" novalidate>
+          <div class="field-row">
+            <div class="field">
+              <label for="sessionTitle">Session</label>
+              <input type="text" id="sessionTitle" placeholder="Lecture 4 or Section 2" maxlength="100">
+            </div>
+            <div class="field">
+              <label for="sessionDate">Date</label>
+              <input type="date" id="sessionDate">
+            </div>
+          </div>
+          <fieldset class="subject-picker">
+            <legend>Tick the students who came</legend>
+            <div class="quick-buttons">
+              <button type="button" class="btn btn-small" id="everyonePresent">Everyone came</button>
+              <button type="button" class="btn btn-small" id="nobodyPresent">Untick all</button>
+            </div>
+            <div class="checks roll-call" id="rollCall"></div>
+          </fieldset>
+          <p class="form-error" id="attendanceError" role="alert"></p>
+          <div class="form-end">
+            <button type="submit" class="btn btn-primary">Save attendance</button>
+          </div>
+        </form>
+      </details>
+
+      <div id="attendanceView"></div>
+    </section>
+
+    <!-- ===== Tab 5: Grades (js/grades.js) ===== -->
+    <section class="tab-panel" id="gradesPanel" role="tabpanel" aria-label="Grades" hidden>
+      <div id="gradesView"></div>
+    </section>
   </main>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/api.js"></script>
+  <script src="js/subjects.js"></script>
   <script src="js/voice.js"></script>
+  <!-- One file for each tab, then course.js which starts the page -->
+  <script src="js/assignments.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/grades.js"></script>
   <script src="js/course.js"></script>
 </body>
 </html>

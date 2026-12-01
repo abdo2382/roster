@@ -1,5 +1,5 @@
-// js/student.js - the page a student sees after signing in:
-// the subjects they take (chosen by the admin or their doctors) and the newest announcements.
+// js/student.js - the page a student sees after signing in: only their subjects.
+// Each card opens the subject, where the lectures and announcements are.
 
 const user = getUser();
 
@@ -7,80 +7,22 @@ const user = getUser();
 if (!user) window.location.href = 'index.html';
 else if (user.role !== 'student') window.location.href = homePage(user);
 
-function make(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text;
-  return element;
-}
-
-async function loadCourses() {
-  const courses = await api('/courses');
-  const grid = document.getElementById('courseGrid');
-  const template = document.getElementById('courseTemplate');
-  grid.innerHTML = '';
-
-  for (const course of sortCourses(courses)) {
-    const copy = template.content.cloneNode(true);
-    copy.querySelector('.subject-card').classList.add('color-' + (course.level - 1));
-
-    // A subject from an earlier year (for example one the student failed) is "carried over"
-    const meta = copy.querySelector('.subject-meta');
-    meta.textContent = yearTerm(course);
-    if (course.level < user.level) {
-      const badge = document.createElement('span');
-      badge.className = 'badge badge-waiting';
-      badge.textContent = 'Carried over';
-      meta.append(' ', badge);
-    }
-    copy.querySelector('.subject-link').href = 'course.html?id=' + course._id;
-    copy.querySelector('.subject-code').textContent = course.code;
-    copy.querySelector('.subject-name').textContent = course.name;
-    copy.querySelector('.subject-staff').textContent =
-      course.staff.length > 0 ? course.staff.map((person) => person.name).join(', ') : 'No doctor yet';
-    grid.appendChild(copy);
-  }
-
-  const empty = document.getElementById('courseEmpty');
-  empty.hidden = courses.length > 0;
-  empty.textContent = 'You have no subjects yet. The admin or your doctors will add them.';
-}
-
-async function loadAnnouncements() {
-  const announcements = await api('/announcements');
-  const list = document.getElementById('announcementList');
-  list.innerHTML = '';
-  document.getElementById('announcementEmpty').hidden = announcements.length > 0;
-
-  for (const announcement of announcements) {
-    const item = make('li', 'item item-announcement');
-    const head = make('div', 'item-head');
-    const link = make('a', 'item-course', announcement.course.code);
-    link.href = 'course.html?id=' + announcement.course._id;
-    const title = make('strong', 'item-title', announcement.title);
-    title.dir = 'auto';
-    head.append(title, link);
-    item.appendChild(head);
-
-    const body = make('p', 'item-text', announcement.body);
-    body.dir = 'auto'; // Arabic text is shown right-to-left
-    item.appendChild(body);
-
-    const by = announcement.author ? announcement.author.name + ' (' + roleName(announcement.author.role) + ')' : '';
-    item.appendChild(make('p', 'item-meta', by + ' · ' + formatDate(announcement.createdAt)));
-    list.appendChild(item);
-  }
-}
-
 async function start() {
   try {
-    Object.assign(user, await refreshUser());
+    Object.assign(user, await refreshUser()); // fresh name and year
     setUpTopbar(user);
-    document.getElementById('welcome').textContent = 'Welcome, ' + user.name.split(' ')[0];
-    document.getElementById('studentInfo').textContent = user.department
-      ? user.department + ' · Year ' + user.level
-      : '';
-    await Promise.all([loadCourses(), loadAnnouncements()]);
+
+    const courses = await api('/courses'); // the server sends only MY subjects
+    const carried = courses.filter((course) => course.level < user.level).length;
+
+    document.getElementById('welcome').textContent = 'Hello, ' + user.name.split(' ')[0];
+    document.getElementById('studentInfo').textContent =
+      'Year ' + user.level + ' in Computer Science. You take ' + courses.length +
+      (courses.length === 1 ? ' subject' : ' subjects') +
+      (carried ? ', ' + carried + ' carried over from an earlier year.' : '.');
+
+    drawSubjectGroups(document.getElementById('courseGroups'), courses, { studentLevel: user.level });
+    document.getElementById('courseEmpty').hidden = courses.length > 0;
   } catch (error) {
     showToast(error.message);
   }

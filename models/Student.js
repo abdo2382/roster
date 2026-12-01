@@ -64,5 +64,19 @@ studentSchema.statics.addFromAccount = async function (user) {
   return student;
 };
 
+// Deletes a student record together with their grades, handed-in work (and files)
+// and their place in attendance lists.
+//   await Student.deleteWithRecords(student)
+studentSchema.statics.deleteWithRecords = async function (student) {
+  const { deleteFile } = require('../config/files');
+  const Submission = mongoose.model('Submission');
+
+  for (const submission of await Submission.find({ student: student._id })) await deleteFile(submission.fileId);
+  await Submission.deleteMany({ student: student._id });
+  await mongoose.model('Grade').deleteMany({ student: student._id });
+  await mongoose.model('Attendance').updateMany({}, { $pull: { present: student._id } });
+  await student.deleteOne();
+};
+
 // A model gives us the database commands: Student.find(), Student.create(), ...
 module.exports = mongoose.model('Student', studentSchema);

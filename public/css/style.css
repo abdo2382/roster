@@ -1,13 +1,17 @@
 /* ==========================================================
-   Roster - Student Management System
-   One stylesheet for both pages (Topic 3: CSS)
+   Roster - university system for the Faculty of Computer Science
+   One stylesheet for every page (Topic 3: CSS)
 
-   1. Variables and reset        6. Summary panel
-   2. Shared pieces              7. Toolbar
-   3. Buttons and form fields    8. Table view
-   4. Sign-in page               9. Cards view
-   5. Top bar and page          10. Pop-ups and toast
-                                11. Responsive design
+   1. Variables and reset        10. Pop-ups and toast
+   2. Shared pieces              11. Responsive design
+   3. Buttons and form fields    12. Navigation and messages
+   4. Sign-in page               13. Forms inside boxes
+   5. Top bar and page           14. Choosing subjects
+   6. Summary panel              15. Subject cards
+   7. Toolbar                    16. One subject page
+   8. Table view                 17. Assignments, attendance, grades
+   9. Cards view                 18. Voice typing
+                                 19. Smaller screens (12-18)
    ========================================================== */
 
 
@@ -111,12 +115,11 @@ h1, h2 {
   font-size: 1.125rem;
 }
 
-/* One avatar color for each department (the number is set in dashboard.js) */
+/* One avatar color for each year, like the subject cards (the number is set in dashboard.js) */
 .avatar.color-0 { background: #dce4ff; color: #23338f; }
-.avatar.color-1 { background: #ffe9b8; color: #7a4b00; }
-.avatar.color-2 { background: #d4f2e3; color: #0f6b48; }
+.avatar.color-1 { background: #d4f2e3; color: #0f6b48; }
+.avatar.color-2 { background: #ffe9b8; color: #7a4b00; }
 .avatar.color-3 { background: #f3dcfa; color: #7a2a91; }
-.avatar.color-4 { background: #ffdad6; color: #9a2b22; }
 
 
 /* ---------- 3. Buttons and form fields ---------- */
@@ -932,7 +935,7 @@ dialog h2 {
 }
 
 
-/* ---------- Added: users page, student page, success message ---------- */
+/* ---------- 12. Navigation, messages and the users page ---------- */
 
 .form-success {
   color: var(--success);
@@ -949,54 +952,23 @@ dialog h2 {
   margin: 36px 0 14px;
 }
 
-.add-staff-form {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr) auto;
-  gap: 16px;
-  align-items: end;
-  padding: 20px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-}
-
-.topbar-links {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 99px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  background: #eef0f8;
-  color: var(--ink-soft);
-}
-
-.badge-waiting {
-  background: #fff3c4;
-  color: #7a4b00;
+.page-sub {
+  margin-top: 6px;
+  color: var(--muted);
+  max-width: 70ch;
 }
 
 .table-wrap {
   overflow-x: auto;
 }
 
-@media (max-width: 900px) {
-  .add-staff-form { grid-template-columns: 1fr 1fr; }
-}
-
-@media (max-width: 720px) {
-  .add-staff-form { grid-template-columns: 1fr; }
-}
-
-
-/* ---------- 12. University pages: navigation, subjects, lectures, announcements ---------- */
-
 /* Links in the top bar (Subjects / Students / Users) */
+.topbar-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .topbar-links a {
   padding: 8px 14px;
   border-radius: 9px;
@@ -1010,18 +982,16 @@ dialog h2 {
   background: var(--paper);
 }
 
-/* The page we are on: a highlighter mark, like the logo */
+/* The page we are on gets a highlighter mark, like the logo */
 .topbar-links a[aria-current='page'] {
   color: var(--ink);
   background: linear-gradient(transparent 62%, var(--highlight) 62%);
 }
 
-.page-sub {
-  margin-top: 6px;
-  color: var(--muted);
-}
 
-/* A white box that holds a form (add subject, add staff, upload lecture...) */
+/* ---------- 13. Forms inside boxes ---------- */
+
+/* A white box that holds a form (add subject, add staff...) */
 .panel-form {
   display: flex;
   flex-direction: column;
@@ -1043,7 +1013,7 @@ dialog h2 {
   margin: 0;
 }
 
-/* Grid of fields that wraps by itself on small screens */
+/* Fields side by side; they wrap by themselves on small screens */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -1081,12 +1051,19 @@ dialog h2 {
   border-style: dashed;
 }
 
+.field input[readonly] {
+  background: var(--paper);
+  color: var(--muted);
+}
+
 .optional {
   font-weight: 400;
   color: var(--muted);
 }
 
-/* Check boxes to choose the subjects of a doctor / instructor */
+
+/* ---------- 14. Choosing subjects (check boxes) ---------- */
+
 .subject-picker {
   border: 1.5px solid var(--line);
   border-radius: 12px;
@@ -1099,12 +1076,36 @@ dialog h2 {
   font-weight: 600;
 }
 
+/* One box for every term, as many side by side as fit */
 .checks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 8px 20px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
   color: var(--muted);
   font-size: 0.9375rem;
+}
+
+.check-group {
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.check-group-title {
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* On the Students page, the student's own year is highlighted.
+   Anything ticked outside it is a carried-over subject. */
+.check-group.own-year {
+  background: #fff6d1;
+  box-shadow: inset 0 0 0 1.5px var(--highlight-dark);
 }
 
 .check {
@@ -1116,65 +1117,143 @@ dialog h2 {
 }
 
 .check input {
+  flex-shrink: 0;
   width: 18px;
   height: 18px;
   accent-color: var(--ink);
 }
 
-dialog .checks {
-  grid-template-columns: 1fr;
+.check strong {
+  min-width: 3.4em;
+  font-size: 0.875rem;
 }
 
-/* ----- Subject cards ----- */
+/* A bigger pop-up for the long list of subjects */
+dialog.dialog-wide {
+  width: min(880px, calc(100vw - 32px));
+}
 
+.checks-scroll {
+  max-height: min(52vh, 520px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.quick-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.picked-count {
+  margin-right: auto;
+  align-self: center;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+
+/* ---------- 15. Subject cards ---------- */
+
+/* Every year has its own color, like the colored dividers of a notebook.
+   --year is the cover color, --on-year is the text color on top of it. */
+.year-1 { --year: #3d5bd9; --on-year: #ffffff; }
+.year-2 { --year: #12865a; --on-year: #ffffff; }
+.year-3 { --year: #e3a008; --on-year: var(--ink); }
+.year-4 { --year: #8a3fb0; --on-year: #ffffff; }
+
+/* "Year 1, first term" above each group of cards */
+.group-title {
+  font-weight: 800;
+  font-size: 1.25rem;
+  margin: 36px 0 14px;
+}
+
+.group-title:first-child {
+  margin-top: 8px;
+}
+
+/* Responsive grid: as many 250px columns as fit, without media queries */
 .subject-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
 }
 
 .subject-card {
-  --band: var(--ink);
-  position: relative;
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--line);
-  border-top: 6px solid var(--band);
-  border-radius: 16px;
   background: var(--surface);
-  transition: transform 0.15s, box-shadow 0.15s;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden; /* keeps the cover inside the round corners */
 }
 
 .subject-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -18px rgba(27, 37, 89, 0.45);
+  border-color: var(--ink-soft);
 }
-
-/* One color for each faculty (same order as DEPARTMENTS) */
-.subject-card.color-0 { --band: #4c63d2; }
-.subject-card.color-1 { --band: #e0a100; }
-.subject-card.color-2 { --band: #1c9a68; }
-.subject-card.color-3 { --band: #9b45b8; }
-.subject-card.color-4 { --band: #d2453a; }
 
 .subject-link {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   flex: 1;
-  padding: 18px 20px 20px;
   color: inherit;
   text-decoration: none;
 }
 
-.subject-code {
-  align-self: flex-start;
+.subject-link:hover .subject-name {
+  text-decoration: underline;
+}
+
+/* The cover: the year color, thin lines like notebook paper, and a darker strip
+   on the left like the spine of a notebook. The code is the big label on it. */
+.subject-cover,
+.subject-banner {
+  position: relative;
+  background-color: var(--year, var(--ink));
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 17px,
+    rgba(255, 255, 255, 0.16) 17px 18px
+  );
+  box-shadow: inset 12px 0 0 rgba(0, 0, 0, 0.14);
+  color: var(--on-year, #ffffff);
+}
+
+.subject-cover {
+  display: flex;
+  align-items: flex-end;
+  height: 108px;
+  padding: 14px 18px 14px 28px;
+}
+
+.subject-cover .subject-code {
   font-family: var(--font-title);
+  font-weight: 800;
+  font-size: 2.25rem;
+  line-height: 1;
+}
+
+/* A subject from an earlier year (for example a failed one) */
+.carried {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
+  background: var(--highlight);
   color: var(--ink);
-  padding: 0 4px;
-  background: linear-gradient(transparent 55%, var(--highlight) 55%);
+}
+
+.subject-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  padding: 14px 18px 18px;
 }
 
 .subject-name {
@@ -1182,22 +1261,34 @@ dialog .checks {
   line-height: 1.3;
 }
 
-.subject-meta,
 .subject-staff {
   font-size: 0.875rem;
   color: var(--muted);
 }
 
-.subject-staff {
+.subject-counts {
   margin-top: auto;
-  padding-top: 8px;
+  padding-top: 10px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
-/* ----- One subject page ----- */
+/* Edit / Delete under a card (admin only) */
+.subject-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 10px 18px;
+  border-top: 1px solid var(--line);
+}
+
+
+/* ---------- 16. One subject page ---------- */
 
 .back-link {
   display: inline-block;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
   font-weight: 600;
   color: var(--muted);
   text-decoration: none;
@@ -1207,96 +1298,181 @@ dialog .checks {
   color: var(--ink);
 }
 
-.subject-head {
+/* The same cover as the card, but big */
+.subject-banner {
+  padding: 28px 32px 30px 44px;
+  border-radius: 18px;
+}
+
+.subject-banner .subject-code {
+  display: block;
+  font-family: var(--font-title);
+  font-weight: 800;
+  font-size: clamp(3rem, 9vw, 5.5rem);
+  line-height: 0.9;
+}
+
+.subject-banner h1 {
+  font-weight: 800;
+  font-size: clamp(1.5rem, 3.2vw, 2.25rem);
+  margin-top: 12px;
+}
+
+.subject-banner p {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* The two tabs under the cover */
+.subject-tabs {
+  display: flex;
+  gap: 4px;
+  margin: 20px 0 24px;
+  overflow-x: auto; /* on a phone the tabs scroll sideways */
+  box-shadow: inset 0 -2px 0 var(--line); /* the grey line under the tabs */
+}
+
+.subject-tabs button {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 12px 18px;
+  font-family: var(--font-title);
+  font-size: 1.125rem;
+  font-weight: 700;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 4px solid transparent;
+  cursor: pointer;
+}
+
+.subject-tabs button:hover {
+  color: var(--ink);
+}
+
+.subject-tabs button[aria-selected='true'] {
+  color: var(--ink);
+  border-bottom-color: var(--highlight-dark);
+}
+
+.tab-count {
+  display: inline-block;
+  min-width: 1.7em;
+  margin-left: 4px;
+  padding: 0 7px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  text-align: center;
+  background: #e8eaf4;
+  color: var(--ink);
+}
+
+/* "Upload a lecture" / "Write an announcement": a <details> box that opens on click */
+.add-box {
+  margin-bottom: 20px;
+  background: var(--surface);
+  border: 1.5px dashed var(--line);
+  border-radius: 14px;
+}
+
+.add-box[open] {
+  border-style: solid;
+}
+
+.add-box summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  list-style: none; /* hide the default triangle */
+}
+
+.add-box summary::-webkit-details-marker {
+  display: none;
+}
+
+.add-box summary::before {
+  content: '+';
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-weight: 800;
+  background: var(--highlight);
+}
+
+.add-box[open] summary::before {
+  content: '\2212'; /* minus sign */
+}
+
+.add-box form {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 24px;
-  margin-bottom: 28px;
-  border-bottom: 1px solid var(--line);
+  gap: 16px;
+  padding: 0 18px 18px;
 }
 
-.subject-head h1 {
-  font-weight: 800;
-  font-size: 2.5rem;
-}
+/* ----- Lectures: a list in order (Lecture 1, 2, 3...) ----- */
 
-.subject-head .subject-code {
-  font-size: 1.125rem;
-}
-
-.subject-head .subject-staff {
-  margin: 0;
-  padding: 0;
-  font-weight: 600;
-  color: var(--ink-soft);
-}
-
-/* Lectures on the left, announcements on the right (CSS Grid) */
-.subject-columns,
-.student-columns {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 32px;
-  align-items: start;
-}
-
-.student-columns {
-  grid-template-columns: 1.4fr 1fr;
-}
-
-.subject-columns h2,
-.student-columns h2 {
-  font-weight: 800;
-  font-size: 1.5rem;
-  margin-bottom: 14px;
-}
-
-.student-columns .subject-grid {
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-}
-
-/* ----- Lists of lectures and announcements ----- */
-
-.item-list {
+.lecture-list {
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
-.item {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+.lecture {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 16px;
+  align-items: start;
   padding: 16px 18px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 14px;
 }
 
-/* Announcements have a yellow edge, like a note pinned to a board */
-.item-announcement {
-  border-left: 5px solid var(--highlight);
+/* The kind of file: PDF, PPTX, LINK... */
+.file-type {
+  display: grid;
+  place-items: center;
+  height: 56px;
+  border-radius: 10px;
+  font-family: var(--font-title);
+  font-size: 0.8125rem;
+  font-weight: 800;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
 }
 
-.item-head {
+.lecture-main {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
 }
 
-.item-title {
+.lecture-title {
   font-size: 1.0625rem;
   line-height: 1.35;
 }
 
-.item-text {
-  white-space: pre-line; /* keep the line breaks the doctor typed */
+.lecture-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.lecture-actions .btn {
+  text-align: left;
+  text-decoration: none;
   overflow-wrap: anywhere;
-  unicode-bidi: plaintext; /* every line gets its own direction: Arabic right-to-left, English left-to-right */
-  text-align: start;
 }
 
 .item-meta {
@@ -1304,67 +1480,364 @@ dialog .checks {
   color: var(--muted);
 }
 
-.item-course {
-  flex-shrink: 0;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  color: var(--ink-soft);
-  text-decoration: none;
-  padding: 2px 8px;
-  border-radius: 99px;
-  background: #eef0f8;
-}
+/* ----- Announcements: newest first, like posts on a board ----- */
 
-.item-links {
+.post-list {
+  list-style: none;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 780px;
 }
 
-.item-links:empty {
-  display: none;
-}
-
-/* A file you can download, or a link you can open */
-.file-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
-  padding: 7px 12px;
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--ink);
-  text-decoration: none;
-  overflow-wrap: anywhere;
-  text-align: left;
-  background: var(--paper);
-  border: 1.5px solid var(--line);
-  border-radius: 9px;
-  cursor: pointer;
-}
-
-.file-chip::before {
-  content: '\2193'; /* down arrow */
-  font-weight: 700;
-}
-
-.file-chip-link::before {
-  content: '\2197'; /* arrow that points out */
-}
-
-.file-chip:hover {
-  border-color: var(--ink-soft);
-}
-
-.empty-small {
-  padding: 28px 16px;
-  border: 1.5px dashed var(--line);
+.post {
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--highlight);
   border-radius: 14px;
 }
 
-/* ----- Voice typing (speech to text) ----- */
+.post-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.post-author {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  line-height: 1.3;
+}
+
+.post-author span {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.post-title {
+  font-size: 1.125rem;
+  margin-bottom: 4px;
+}
+
+/* Keep the line breaks the doctor typed, and give every line its own direction:
+   Arabic right-to-left, English left-to-right */
+.post-text,
+.lecture-notes {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+  text-align: start;
+}
+
+
+/* ---------- 17. Assignments, attendance and grades ---------- */
+
+/* Small labels: "Open", "Closed", "Section", "Failed" */
+.tag {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 99px;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 700;
+  vertical-align: middle;
+  background: #e8eaf4;
+  color: var(--ink-soft);
+}
+
+.tag-open {
+  background: #d4f2e3;
+  color: #0f6b48;
+}
+
+.tag-fail {
+  background: #ffdad6;
+  color: #9a2b22;
+}
+
+/* On a subject card (staff): handed-in work that is waiting for a mark */
+.to-mark {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 2px 10px;
+  border-radius: 99px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  background: #fff3c4;
+  color: #7a4b00;
+}
+
+/* Colors that say how something went */
+.status {
+  font-weight: 700;
+}
+
+.status-done {
+  color: var(--success);
+}
+
+.status-late {
+  color: #9a5b00;
+}
+
+.status-missing {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+/* ----- Assignments ----- */
+
+.assignment-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.assignment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.assignment-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The part under the assignment: hand in (student) or handed-in work (staff) */
+.hand-in {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.hand-in-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* A small button that is still the main action (for example "Hand in") */
+.btn-small.btn-primary {
+  background: var(--highlight);
+  border-color: transparent;
+}
+
+.hand-in-form input[type='file'] {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.mark {
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.submissions {
+  align-self: stretch;
+}
+
+.submissions summary {
+  font-weight: 700;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.submissions[open] summary {
+  margin-bottom: 10px;
+}
+
+/* Tables where marks are typed in */
+.mark-table th,
+.mark-table td {
+  padding: 10px 14px;
+}
+
+.mark-table input {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  color: var(--text);
+  padding: 6px 8px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.mark-table input[type='text'] {
+  width: 100%;
+  min-width: 10em;
+}
+
+.mark-input {
+  width: 5.5em;
+}
+
+.mark-table a {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.mark-input:disabled {
+  background: var(--paper);
+  color: var(--muted);
+}
+
+/* ----- Attendance ----- */
+
+.big-number {
+  margin-bottom: 16px;
+  font-family: var(--font-title);
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+#attendanceView .panel-title {
+  margin: 8px 0 10px;
+}
+
+.session-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.session {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.roll-call {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px 16px;
+  margin-top: 10px;
+}
+
+/* ----- Grades ----- */
+
+.grade-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.grade-bar p {
+  margin-right: auto;
+  color: var(--muted);
+}
+
+/* A student's grade: the big letter, then the marks */
+.grade-card {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  max-width: 560px;
+  margin-bottom: 12px;
+  padding: 22px 26px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.letter {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 18px;
+  font-family: var(--font-title);
+  font-size: 2.75rem;
+  font-weight: 800;
+  background: var(--highlight);
+  color: var(--ink);
+}
+
+.letter-fail {
+  background: #ffdad6;
+  color: #9a2b22;
+}
+
+.grade-parts {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 28px;
+}
+
+.grade-parts dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.grade-parts dd {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+/* ----- Transcript (My grades) ----- */
+
+.transcript-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.transcript-summary div {
+  min-width: 180px;
+  padding: 18px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+
+.transcript-summary dt {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.transcript-summary dd {
+  font-family: var(--font-title);
+  font-size: 2.25rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+#scaleNote {
+  margin-top: 28px;
+  max-width: 70ch;
+}
+
+
+/* ---------- 18. Voice typing (speech to text) ---------- */
 
 .voice {
   display: flex;
@@ -1420,14 +1893,10 @@ dialog .checks {
   color: var(--muted);
 }
 
-/* ----- Smaller screens ----- */
+
+/* ---------- 19. Smaller screens (for sections 12 to 18) ---------- */
 
 @media (max-width: 900px) {
-  .subject-columns,
-  .student-columns {
-    grid-template-columns: 1fr;
-  }
-
   .topbar {
     flex-wrap: wrap;
     gap: 8px;
@@ -1445,108 +1914,23 @@ dialog .checks {
     grid-column: auto;
   }
 
-  .subject-head h1 {
-    font-size: 2rem;
+  .subject-banner {
+    padding: 22px 20px 24px 32px;
   }
-}
 
+  /* The Delete button moves under the lecture */
+  .lecture {
+    grid-template-columns: 44px 1fr;
+  }
 
-/* ---------- 13. Years, terms and choosing subjects ---------- */
+  .lecture > .btn-danger {
+    grid-column: 2;
+    justify-self: start;
+  }
 
-/* "Year 1 · Term 1" above each group of subject cards */
-.group-title {
-  font-weight: 800;
-  font-size: 1.25rem;
-  margin: 32px 0 12px;
-}
-
-#courseGroups > .group-title:first-child {
-  margin-top: 8px;
-}
-
-/* Edit / Delete on a subject card (admin only) */
-.subject-tools {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  display: flex;
-  gap: 6px;
-}
-
-.subject-tools .btn {
-  background: var(--surface);
-}
-
-/* Check boxes in groups: one group for every year + term */
-.check-group {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--paper);
-}
-
-.check-group-title {
-  font-family: var(--font-title);
-  font-weight: 700;
-  color: var(--ink);
-  margin-bottom: 2px;
-}
-
-/* The student's own year is highlighted; anything ticked outside it is "carried over" */
-.check-group.own-year {
-  background: #fff6d1;
-  box-shadow: inset 0 0 0 1.5px var(--highlight-dark);
-}
-
-.checks .check-group {
-  align-self: start;
-}
-
-/* A bigger pop-up for long lists of subjects */
-dialog.dialog-wide {
-  width: min(860px, calc(100vw - 32px));
-}
-
-dialog.dialog-wide .checks {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-}
-
-.checks-scroll {
-  max-height: min(52vh, 520px);
-  overflow-y: auto;
-  padding-right: 4px;
-}
-
-.quick-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.picked-count {
-  margin-right: auto;
-  align-self: center;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-/* One color for each year on subject cards and avatars */
-.subject-card.color-0 { --band: #4c63d2; }
-.subject-card.color-1 { --band: #1c9a68; }
-.subject-card.color-2 { --band: #e0a100; }
-.subject-card.color-3 { --band: #9b45b8; }
-
-.field input[readonly] {
-  background: var(--paper);
-  color: var(--muted);
-}
-
-@media (max-width: 720px) {
-  dialog.dialog-wide .checks {
-    grid-template-columns: 1fr;
+  .file-type {
+    height: 44px;
+    font-size: 0.6875rem;
   }
 
   .dialog-buttons {
@@ -1555,5 +1939,19 @@ dialog.dialog-wide .checks {
 
   .picked-count {
     width: 100%;
+  }
+
+  .subject-tabs button {
+    padding: 10px 12px;
+    font-size: 1rem;
+  }
+
+  .session {
+    grid-template-columns: 1fr auto;
+  }
+
+  .grade-card {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

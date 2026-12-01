@@ -11,7 +11,6 @@ let editing = null; // the subject open in the edit pop-up
 
 const courseGroups = document.getElementById('courseGroups');
 const courseEmpty = document.getElementById('courseEmpty');
-const courseTemplate = document.getElementById('courseTemplate');
 const courseFilter = document.getElementById('courseFilter');
 const courseForm = document.getElementById('courseForm');
 const courseError = document.getElementById('courseError');
@@ -19,44 +18,14 @@ const editDialog = document.getElementById('editDialog');
 const editError = document.getElementById('editError');
 const isAdmin = user && user.role === 'admin';
 
-// ---------- Draw the subjects in groups: "Year 1 · Term 1", "Year 1 · Term 2", ... ----------
+// ---------- Draw the subject cards, one group for every term (js/subjects.js) ----------
 function render() {
   const level = courseFilter.value;
-  const visible = sortCourses(courses.filter((course) => level === '' || String(course.level) === level));
+  const visible = courses.filter((course) => level === '' || String(course.level) === level);
 
-  courseGroups.innerHTML = '';
-  let grid = null;
-  let lastTitle = '';
-
-  for (const course of visible) {
-    const title = yearTerm(course);
-    if (title !== lastTitle) {
-      const heading = document.createElement('h2');
-      heading.className = 'group-title';
-      heading.textContent = title;
-      grid = document.createElement('section');
-      grid.className = 'subject-grid';
-      grid.setAttribute('aria-label', title);
-      courseGroups.append(heading, grid);
-      lastTitle = title;
-    }
-
-    const copy = courseTemplate.content.cloneNode(true);
-    copy.querySelector('.subject-card').classList.add('color-' + (course.level - 1));
-    copy.querySelector('.subject-link').href = 'course.html?id=' + course._id;
-    copy.querySelector('.subject-code').textContent = course.code;
-    copy.querySelector('.subject-name').textContent = course.name;
-    copy.querySelector('.subject-staff').textContent =
-      course.staff.length > 0 ? course.staff.map((person) => person.name).join(', ') : 'No doctor yet';
-
-    if (isAdmin) {
-      copy.querySelector('.subject-edit').addEventListener('click', () => openEdit(course));
-      copy.querySelector('.subject-delete').addEventListener('click', () => removeCourse(course));
-    } else {
-      copy.querySelector('.subject-tools').remove();
-    }
-    grid.appendChild(copy);
-  }
+  // The admin gets Edit and Delete buttons on every card
+  const options = isAdmin ? { onEdit: openEdit, onDelete: removeCourse, staff: true } : { staff: true };
+  drawSubjectGroups(courseGroups, visible, options);
 
   courseEmpty.hidden = visible.length > 0;
   courseEmpty.textContent = isAdmin
@@ -75,13 +44,14 @@ async function loadCourses() {
 
 courseFilter.addEventListener('change', render);
 
-// Reads and checks the 4 fields of a subject. Returns { problem } or { course }.
+// Reads and checks the fields of a subject. Returns { problem } or { course }.
 function readSubject(prefix) {
   const course = {
     code: document.getElementById(prefix + 'Code').value.trim().toUpperCase(),
     name: document.getElementById(prefix + 'Name').value.trim(),
     level: Number(document.getElementById(prefix + 'Level').value),
     term: Number(document.getElementById(prefix + 'Term').value),
+    credits: Number(document.getElementById(prefix + 'Credits').value),
   };
   if (!/^[A-Z]{2,5}\s?\d{2,4}$/.test(course.code)) return { problem: 'The code must look like CS417.' };
   if (course.name.length < 3) return { problem: 'Enter the subject name.' };
@@ -112,6 +82,7 @@ function openEdit(course) {
   document.getElementById('editName').value = course.name;
   document.getElementById('editLevel').value = course.level;
   document.getElementById('editTerm').value = course.term || 1;
+  document.getElementById('editCredits').value = course.credits || 3;
   editError.textContent = '';
   editDialog.showModal();
 }
@@ -158,7 +129,7 @@ refreshUser()
       courseForm.hidden = false;
       document.getElementById('courseToolbar').hidden = false;
       document.getElementById('pageSub').textContent =
-        'Faculty of Computer Science · 4 years · 2 terms in every year.';
+        'Faculty of Computer Science: 4 years, 2 terms in every year.';
     } else {
       document.getElementById('pageTitle').textContent = 'My subjects';
       document.getElementById('pageSub').textContent =

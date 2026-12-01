@@ -1,4 +1,4 @@
-// config/files.js - saving lecture files inside MongoDB with GridFS.
+// config/files.js - saving files (lectures, assignment sheets, student submissions) inside MongoDB with GridFS.
 // GridFS cuts a big file into small pieces (chunks) and stores them as documents,
 // so the files stay safe when the server restarts (Render deletes local files on every deploy).
 
@@ -7,7 +7,7 @@ const multer = require('multer');
 
 const MAX_FILE_MB = 20;
 
-// The file types a lecture may have
+// The file types that can be uploaded
 const ALLOWED_TYPES = [
   'application/pdf',
   'application/msword',
@@ -54,17 +54,18 @@ function saveFile(file) {
   });
 }
 
-// Send a saved file to the browser as a download
-function sendFile(res, lecture) {
-  res.setHeader('Content-Type', lecture.fileType || 'application/octet-stream');
-  res.setHeader('Content-Length', lecture.fileSize);
+// Send a saved file to the browser as a download.
+// "item" is a lecture, an assignment or a submission: they all have fileId, fileName, fileType, fileSize.
+function sendFile(res, item) {
+  res.setHeader('Content-Type', item.fileType || 'application/octet-stream');
+  res.setHeader('Content-Length', item.fileSize);
   // filename* lets the browser show non-English (for example Arabic) names correctly
   res.setHeader(
     'Content-Disposition',
-    `attachment; filename="lecture-file"; filename*=UTF-8''${encodeURIComponent(lecture.fileName)}`
+    `attachment; filename="download"; filename*=UTF-8''${encodeURIComponent(item.fileName)}`
   );
 
-  const stream = bucket().openDownloadStream(lecture.fileId);
+  const stream = bucket().openDownloadStream(item.fileId);
   stream.on('error', () => {
     if (!res.headersSent) {
       res.removeHeader('Content-Disposition');

@@ -16,6 +16,7 @@
 
     <nav class="topbar-links" aria-label="Main">
       <a href="student.html" data-only="student">My subjects</a>
+      <a href="transcript.html" data-only="student">My grades</a>
     </nav>
 
     <div class="topbar-user">
@@ -31,42 +32,23 @@
   <main class="page">
     <div class="page-head">
       <div>
-        <h1 id="welcome">Welcome</h1>
+        <h1 id="welcome">My subjects</h1>
         <p class="page-sub" id="studentInfo"></p>
       </div>
     </div>
 
-    <div class="student-columns">
-      <!-- The subjects of my faculty and my year -->
-      <section aria-labelledby="subjectsTitle">
-        <h2 id="subjectsTitle">My subjects</h2>
-        <div class="subject-grid" id="courseGrid"></div>
-        <p class="empty empty-small" id="courseEmpty" hidden></p>
-      </section>
-
-      <!-- The newest announcements from all my subjects -->
-      <section aria-labelledby="newsTitle">
-        <h2 id="newsTitle">Latest announcements</h2>
-        <ul class="item-list" id="announcementList"></ul>
-        <p class="empty empty-small" id="announcementEmpty" hidden>No announcements yet.</p>
-      </section>
-    </div>
+    <!-- The subjects this student takes, one group for every term (js/subjects.js draws them).
+         Lectures and announcements are inside each subject. -->
+    <div id="courseGroups"></div>
+    <p class="empty" id="courseEmpty" hidden>
+      You have no subjects yet. The admin or your doctors will add them to your account.
+    </p>
   </main>
-
-  <template id="courseTemplate">
-    <article class="subject-card">
-      <a class="subject-link">
-        <span class="subject-code"></span>
-        <strong class="subject-name"></strong>
-        <span class="subject-meta"></span>
-        <span class="subject-staff"></span>
-      </a>
-    </article>
-  </template>
 
   <div class="toast" id="toast" role="status"></div>
 
   <script src="js/api.js"></script>
+  <script src="js/subjects.js"></script>
   <script src="js/student.js"></script>
 </body>
 </html>

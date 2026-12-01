@@ -4,6 +4,7 @@
 //   POST   /api/students              -> Create a student
 //   PUT    /api/students/:id          -> Update a student
 //   PUT    /api/students/:id/courses  -> Choose the subjects a student takes
+//   GET    /api/students/:id/transcript -> The student's published grades and GPA
 //   DELETE /api/students/:id          -> Delete a student and their account (admin only)
 //
 // The admin, doctors and instructors can use all of these, except DELETE (admin only).
@@ -12,6 +13,7 @@ const express = require('express');
 const Student = require('../models/Student');
 const Course = require('../models/Course');
 const User = require('../models/User');
+const Grade = require('../models/Grade');
 const { requireLogin, requireAdmin, requireStaff } = require('../middleware/auth');
 
 const router = express.Router();
@@ -20,11 +22,10 @@ const router = express.Router();
 router.use(requireLogin, requireStaff);
 
 // Take only the fields we expect from the request body (ignore anything extra).
-// An empty GPA means "no GPA yet".
+// The GPA is not here: it is worked out from the published grades (models/Grade.js).
 function studentFields(body = {}) {
   const { name, email, level } = body;
-  const gpa = body.gpa === '' || body.gpa === null || body.gpa === undefined ? null : body.gpa;
-  return { name, email, level, gpa };
+  return { name, email, level };
 }
 
 // READ - list the students, sorted by name
@@ -73,10 +74,16 @@ router.put('/:id/courses', async (req, res) => {
   res.json(student);
 });
 
-// DELETE - remove a student and the sign-in account that belongs to them (requireAdmin runs first)
+// TRANSCRIPT - published grades and GPA (to see failed subjects before choosing new ones)
+router.get('/:id/transcript', async (req, res) => {
+  res.json(await Grade.transcript(req.params.id));
+});
+
+// DELETE - remove a student, their grades and work, and their sign-in account (requireAdmin runs first)
 router.delete('/:id', requireAdmin, async (req, res) => {
-  const student = await Student.findByIdAndDelete(req.params.id);
+  const student = await Student.findById(req.params.id);
   if (!student) return res.status(404).json({ message: 'Student not found' });
+  await Student.deleteWithRecords(student);
   if (student.user) await User.deleteOne({ _id: student.user, role: 'student' });
   res.json({ message: 'Student deleted' });
 });

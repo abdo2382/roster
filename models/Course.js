@@ -37,6 +37,15 @@ const courseSchema = new mongoose.Schema(
       default: 1,
       enum: { values: [1, 2], message: 'Term must be 1 or 2' },
     },
+    // Credit hours: how much this subject counts in the GPA
+    credits: {
+      type: Number,
+      default: 3,
+      min: [1, 'Credit hours must be between 1 and 6'],
+      max: [6, 'Credit hours must be between 1 and 6'],
+    },
+    // Students see their grades only after the doctor publishes them
+    gradesPublished: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

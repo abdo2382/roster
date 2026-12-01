@@ -1,26 +1,18 @@
-// routes/announcements.js - announcements from all my subjects
+// routes/announcements.js - one announcement
 //
-//   GET    /api/announcements      -> the newest announcements of every subject I can see
 //   DELETE /api/announcements/:id  -> delete an announcement   (the subject's staff, admin)
+//
+// Reading and posting announcements happens inside a subject (routes/courses.js),
+// because students see announcements only on the page of each subject.
 
 const express = require('express');
 const Announcement = require('../models/Announcement');
 const Course = require('../models/Course');
 const { requireLogin } = require('../middleware/auth');
-const { visibleCoursesFilter, canManageCourse } = require('../middleware/courseAccess');
+const { canManageCourse } = require('../middleware/courseAccess');
 
 const router = express.Router();
 router.use(requireLogin);
-
-router.get('/', async (req, res) => {
-  const courses = await Course.find(visibleCoursesFilter(req.user)).select('_id');
-  const announcements = await Announcement.find({ course: { $in: courses.map((c) => c._id) } })
-    .populate('author', 'name role')
-    .populate('course', 'code name')
-    .sort({ createdAt: -1 })
-    .limit(30);
-  res.json(announcements);
-});
 
 router.delete('/:id', async (req, res) => {
   const announcement = await Announcement.findById(req.params.id);

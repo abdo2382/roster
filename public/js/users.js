@@ -133,7 +133,7 @@ staffForm.addEventListener('submit', async (event) => {
     email: document.getElementById('staffEmail').value.trim(),
     password: document.getElementById('staffPassword').value,
     role: document.getElementById('staffRole').value,
-    courses: tickedSubjects(staffSubjects),
+    courses: tickedIds(staffSubjects),
   };
 
   if (newUser.name.length < 3) return (staffError.textContent = 'Enter the full name (at least 3 letters).');
@@ -166,7 +166,7 @@ document.getElementById('editCancel').addEventListener('click', () => editDialog
 
 editForm.addEventListener('submit', async (event) => {
   event.preventDefault();
-  const changes = { courses: tickedSubjects(editSubjects) };
+  const changes = { courses: tickedIds(editSubjects) };
   try {
     await api('/users/' + editing._id, 'PUT', changes);
     editDialog.close();

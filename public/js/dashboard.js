@@ -32,7 +32,6 @@ const dialogTitle = document.getElementById('dialogTitle');
 const nameInput = document.getElementById('studentName');
 const emailInput = document.getElementById('studentEmail');
 const levelInput = document.getElementById('studentLevel');
-const gpaInput = document.getElementById('studentGpa');
 const studentFormError = document.getElementById('studentFormError');
 const saveButton = document.getElementById('saveButton');
 
@@ -190,7 +189,6 @@ function openForm(student) {
   nameInput.value = student ? student.name : '';
   emailInput.value = student ? student.email : '';
   levelInput.value = student ? student.level : '1';
-  gpaInput.value = student && typeof student.gpa === 'number' ? student.gpa : '';
   studentFormError.textContent = '';
 
   studentDialog.showModal();
@@ -203,7 +201,6 @@ document.getElementById('cancelButton').addEventListener('click', () => studentD
 function checkStudent(student) {
   if (student.name.length < 3) return 'Enter the full name (at least 3 letters).';
   if (!isEmail(student.email)) return 'Enter a valid email address.';
-  if (student.gpa !== '' && (student.gpa < 0 || student.gpa > 4)) return 'The GPA must be between 0 and 4.';
   return '';
 }
 
@@ -214,7 +211,6 @@ studentForm.addEventListener('submit', async (event) => {
     name: nameInput.value.trim(),
     email: emailInput.value.trim(),
     level: Number(levelInput.value),
-    gpa: gpaInput.value === '' ? '' : Number(gpaInput.value), // '' = no GPA yet
   };
 
   const problem = checkStudent(student);
@@ -242,24 +238,36 @@ studentForm.addEventListener('submit', async (event) => {
 // Any subject of any year can be ticked, so a Year 3 student can take a Year 2 subject they failed.
 
 function updatePickedCount() {
-  const ticked = courses.filter((course) => tickedSubjects(subjectChecks).includes(course._id));
+  const ticked = courses.filter((course) => tickedIds(subjectChecks).includes(course._id));
   const carried = ticked.filter((course) => course.level < choosingFor.level).length;
   pickedCount.textContent =
     ticked.length + ' chosen' + (carried ? ' · ' + carried + ' carried over from earlier years' : '');
 }
 
-function openSubjects(student) {
+async function openSubjects(student) {
   choosingFor = student;
   document.getElementById('subjectsTitle').textContent = 'Subjects of ' + student.name;
+
+  // The student's transcript shows the subjects they failed, so they can take them again
+  const transcript = await api('/students/' + student._id + '/transcript');
+  const failed = transcript.rows.filter((row) => !row.passed).map((row) => row.course);
   document.getElementById('subjectsInfo').textContent =
-    'Year ' + student.level + '. Tick the subjects this student takes, from any year.';
-  document.getElementById('addTerm1').textContent = '+ All Year ' + student.level + ' · Term 1';
-  document.getElementById('addTerm2').textContent = '+ All Year ' + student.level + ' · Term 2';
+    'Year ' + student.level +
+    (transcript.gpa === null ? '' : ', GPA ' + transcript.gpa.toFixed(2)) +
+    (failed.length ? '. Failed: ' + failed.map((course) => course.code).join(', ') : '') +
+    '. Tick the subjects this student takes, from any year.';
+  document.getElementById('addTerm1').textContent = '+ Year ' + student.level + ', first term';
+  document.getElementById('addTerm2').textContent = '+ Year ' + student.level + ', second term';
 
   drawSubjectChecklist(subjectChecks, courses, student.courses);
   // Mark the groups of the student's own year, so carried-over subjects stand out
   for (const group of subjectChecks.querySelectorAll('.check-group')) {
     group.classList.toggle('own-year', Number(group.dataset.level) === student.level);
+  }
+  // A red "Failed" tag next to every failed subject
+  for (const course of failed) {
+    const box = subjectChecks.querySelector('input[value="' + course._id + '"]');
+    if (box) box.parentElement.appendChild(make('span', 'tag tag-fail', 'Failed'));
   }
   subjectsError.textContent = '';
   updatePickedCount();
@@ -287,7 +295,7 @@ document.getElementById('subjectsCancel').addEventListener('click', () => subjec
 document.getElementById('subjectsForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   try {
-    await api('/students/' + choosingFor._id + '/courses', 'PUT', { courses: tickedSubjects(subjectChecks) });
+    await api('/students/' + choosingFor._id + '/courses', 'PUT', { courses: tickedIds(subjectChecks) });
     subjectsDialog.close();
     showToast('Subjects of ' + choosingFor.name + ' saved');
     loadStudents();

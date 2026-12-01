@@ -1,4 +1,6 @@
-// js/course.js - one subject: its lectures and its announcements.
+// js/course.js - one subject page. It loads the subject, runs the tabs, and fills
+// the Lectures and Announcements tabs. The other tabs have their own files:
+// js/assignments.js, js/attendance.js and js/grades.js.
 // Students read and download. The subject's doctor / instructor (and the admin) also add and delete.
 
 const user = getUser();
@@ -6,7 +8,8 @@ if (!user) window.location.href = 'index.html';
 
 // The subject id comes from the address: course.html?id=...
 const courseId = new URLSearchParams(location.search).get('id');
-let canManage = false;
+let course = null;      // the subject, from the server
+let canManage = false;  // true for the subject's doctor / instructor and the admin
 
 const lectureList = document.getElementById('lectureList');
 const lectureForm = document.getElementById('lectureForm');
@@ -22,14 +25,6 @@ if (user && user.role === 'student') {
   document.getElementById('backLink').textContent = '← My subjects';
 }
 
-// ---------- Small helper: make an element with a class and text ----------
-function make(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text) element.textContent = text; // textContent is safe against HTML
-  return element;
-}
-
 function deleteButton(onClick) {
   const button = make('button', 'btn btn-small btn-danger', 'Delete');
   button.type = 'button';
@@ -37,63 +32,99 @@ function deleteButton(onClick) {
   return button;
 }
 
+// ---------- Tabs: show the chosen panel, hide the others ----------
+// Every tab button has data-tab="lectures" and its panel has id="lecturesPanel".
+const tabButtons = document.querySelectorAll('[role="tab"]');
+
+function showTab(name) {
+  for (const button of tabButtons) {
+    const chosen = button.dataset.tab === name;
+    button.setAttribute('aria-selected', chosen);
+    document.getElementById(button.dataset.tab + 'Panel').hidden = !chosen;
+  }
+}
+
+for (const button of tabButtons) {
+  button.addEventListener('click', () => showTab(button.dataset.tab));
+}
+
 // ---------- The subject ----------
 async function loadCourse() {
-  const course = await api('/courses/' + courseId);
+  course = await api('/courses/' + courseId);
   canManage = course.canManage;
 
   document.title = 'Roster - ' + course.code + ' ' + course.name;
+  document.getElementById('banner').classList.add('year-' + course.level);
   document.getElementById('courseCode').textContent = course.code;
   document.getElementById('courseName').textContent = course.name;
-  document.getElementById('courseMeta').textContent = course.department + ' · ' + yearTerm(course);
-  document.getElementById('courseStaff').textContent =
-    course.staff.length > 0
-      ? course.staff.map((person) => person.name + ' (' + roleName(person.role) + ')').join(' · ')
-      : 'No doctor assigned yet';
 
-  lectureForm.hidden = !canManage;
-  announcementForm.hidden = !canManage;
+  const staff = course.staff.map((person) => person.name).join(' and ');
+  document.getElementById('courseMeta').textContent =
+    yearTerm(course) + ', ' + course.credits + ' credit hours.' + (staff ? ' Taught by ' + staff + '.' : ' No doctor yet.');
+
+  // Only the subject's staff and the admin see the boxes that add things
+  for (const id of ['lectureBox', 'announcementBox', 'assignmentBox', 'attendanceBox']) {
+    document.getElementById(id).hidden = !canManage;
+  }
 }
 
 // ---------- Lectures ----------
+
+// "slides.PDF" -> "PDF". A lecture with only a link shows "LINK".
+function fileType(lecture) {
+  if (!lecture.fileId) return 'LINK';
+  const extension = lecture.fileName.split('.').pop();
+  return extension.length <= 4 ? extension.toUpperCase() : 'FILE';
+}
+
 async function loadLectures() {
   const lectures = await api('/courses/' + courseId + '/lectures');
   lectureList.innerHTML = '';
+  document.getElementById('lectureCount').textContent = lectures.length;
   document.getElementById('lectureEmpty').hidden = lectures.length > 0;
 
   for (const lecture of lectures) {
-    const item = make('li', 'item');
-    const head = make('div', 'item-head');
-    head.appendChild(make('strong', 'item-title', lecture.title));
-    if (canManage) head.appendChild(deleteButton(() => removeLecture(lecture)));
-    item.appendChild(head);
+    const item = make('li', 'lecture');
+    item.appendChild(make('span', 'file-type', fileType(lecture)));
+
+    const main = make('div', 'lecture-main');
+    const title = make('h3', 'lecture-title', lecture.title);
+    title.dir = 'auto';
+    // Material uploaded by an instructor (teaching assistant) is for the section
+    if (lecture.uploadedBy && lecture.uploadedBy.role === 'instructor') {
+      title.append(' ', make('span', 'tag', 'Section'));
+    }
+    main.appendChild(title);
 
     if (lecture.description) {
-      const text = make('p', 'item-text', lecture.description);
-      text.dir = 'auto';
-      item.appendChild(text);
+      const notes = make('p', 'lecture-notes', lecture.description);
+      notes.dir = 'auto';
+      main.appendChild(notes);
     }
 
-    const links = make('div', 'item-links');
+    const actions = make('div', 'lecture-actions');
     if (lecture.fileId) {
-      const download = make('button', 'file-chip', lecture.fileName + ' · ' + formatSize(lecture.fileSize));
+      const download = make('button', 'btn btn-small', 'Download ' + lecture.fileName + ' (' + formatSize(lecture.fileSize) + ')');
       download.type = 'button';
       download.addEventListener('click', () =>
         downloadFile('/lectures/' + lecture._id + '/file', lecture.fileName).catch((error) => showToast(error.message))
       );
-      links.appendChild(download);
+      actions.appendChild(download);
     }
     if (lecture.link) {
-      const link = make('a', 'file-chip file-chip-link', 'Open link');
+      const link = make('a', 'btn btn-small', 'Open link');
       link.href = lecture.link;
       link.target = '_blank';
       link.rel = 'noopener noreferrer';
-      links.appendChild(link);
+      actions.appendChild(link);
     }
-    item.appendChild(links);
+    main.appendChild(actions);
 
     const by = lecture.uploadedBy ? lecture.uploadedBy.name : 'Unknown';
-    item.appendChild(make('p', 'item-meta', by + ' · ' + formatDate(lecture.createdAt)));
+    main.appendChild(make('p', 'item-meta', 'Added by ' + by + ' on ' + formatDate(lecture.createdAt)));
+    item.appendChild(main);
+
+    if (canManage) item.appendChild(deleteButton(() => removeLecture(lecture)));
     lectureList.appendChild(item);
   }
 }
@@ -124,13 +155,14 @@ lectureForm.addEventListener('submit', async (event) => {
   try {
     await apiUpload('/courses/' + courseId + '/lectures', formData);
     lectureForm.reset();
+    document.getElementById('lectureBox').open = false;
     showToast('Lecture uploaded');
     loadLectures();
   } catch (error) {
     lectureError.textContent = error.message;
   }
   button.disabled = false;
-  button.textContent = 'Upload';
+  button.textContent = 'Upload lecture';
 });
 
 async function removeLecture(lecture) {
@@ -148,23 +180,27 @@ async function removeLecture(lecture) {
 async function loadAnnouncements() {
   const announcements = await api('/courses/' + courseId + '/announcements');
   announcementList.innerHTML = '';
+  document.getElementById('announcementCount').textContent = announcements.length;
   document.getElementById('announcementEmpty').hidden = announcements.length > 0;
 
   for (const announcement of announcements) {
-    const item = make('li', 'item item-announcement');
-    const head = make('div', 'item-head');
-    const title = make('strong', 'item-title', announcement.title);
-    title.dir = 'auto';
-    head.appendChild(title);
+    const author = announcement.author || { name: 'Unknown', role: 'doctor' };
+    const item = make('li', 'post');
+
+    // Who wrote it and when
+    const head = make('div', 'post-head');
+    head.appendChild(make('span', 'avatar', initials(author.name)));
+    const who = make('div', 'post-author');
+    who.append(make('strong', '', author.name), make('span', '', roleName(author.role) + ', ' + formatDate(announcement.createdAt)));
+    head.appendChild(who);
     if (canManage) head.appendChild(deleteButton(() => removeAnnouncement(announcement)));
     item.appendChild(head);
 
-    const body = make('p', 'item-text', announcement.body);
+    const title = make('h3', 'post-title', announcement.title);
+    title.dir = 'auto';
+    const body = make('p', 'post-text', announcement.body);
     body.dir = 'auto'; // Arabic text is shown right-to-left
-    item.appendChild(body);
-
-    const by = announcement.author ? announcement.author.name + ' (' + roleName(announcement.author.role) + ')' : 'Unknown';
-    item.appendChild(make('p', 'item-meta', by + ' · ' + formatDate(announcement.createdAt)));
+    item.append(title, body);
     announcementList.appendChild(item);
   }
 }
@@ -183,6 +219,7 @@ announcementForm.addEventListener('submit', async (event) => {
     await api('/courses/' + courseId + '/announcements', 'POST', announcement);
     announcementForm.reset();
     document.getElementById('voiceStatus').textContent = '';
+    document.getElementById('announcementBox').open = false;
     showToast('Announcement posted');
     loadAnnouncements();
   } catch (error) {
@@ -217,7 +254,10 @@ async function start() {
     setUpTopbar(user);
     if (!courseId) throw new Error('No subject was chosen');
     await loadCourse();
-    await Promise.all([loadLectures(), loadAnnouncements()]);
+    await Promise.all([loadLectures(), loadAnnouncements(), loadAssignments(), loadAttendance(), loadGrades()]);
+    // course.html?id=...#grades opens the Grades tab
+    const tabFromAddress = location.hash.slice(1);
+    if (document.querySelector('[data-tab="' + tabFromAddress + '"]')) showTab(tabFromAddress);
   } catch (error) {
     document.getElementById('courseName').textContent = error.message;
   }

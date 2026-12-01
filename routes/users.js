@@ -100,7 +100,8 @@ router.delete('/:id', async (req, res) => {
   if (user.role === 'admin') {
     return res.status(400).json({ message: 'An admin account cannot be deleted' });
   }
-  if (user.role === 'student') await Student.deleteOne({ user: user._id });
+  const record = user.role === 'student' && (await Student.findOne({ user: user._id }));
+  if (record) await Student.deleteWithRecords(record);
   await user.deleteOne();
   res.json({ message: 'User deleted' });
 });
