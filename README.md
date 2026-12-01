@@ -1,7 +1,11 @@
 # Roster - Student Management System
 
-A simple full-stack web app to manage students: sign in, see all students,
-search, add, edit and delete them.
+A full-stack university web app. The admin creates the subjects of each faculty and the
+accounts of doctors and instructors. Each doctor / instructor works in ONE faculty and
+only in the subjects the admin gives them: they upload lecture content (files or links)
+and post announcements, and can **speak** an announcement instead of typing it
+(speech to text). Students choose their faculty and year when they sign up and see the
+lectures and announcements of their subjects.
 
 **Front-end:** HTML, CSS, JavaScript (no framework)
 **Back-end:** Node.js + Express
@@ -42,13 +46,18 @@ wep/
 │
 ├── public/                 FRONT-END (runs in the browser)
 │   ├── index.html          sign in / create account page
-│   ├── dashboard.html      students page (admin, instructor, doctor)
-│   ├── users.html          admin page: approve students, add staff
-│   ├── student.html        page a student sees after sign in
+│   ├── courses.html        subjects (admin: all + add/delete; staff: their subjects)
+│   ├── course.html         one subject: lectures + announcements (+ voice typing)
+│   ├── dashboard.html      students page (admin: all, staff: their faculty)
+│   ├── users.html          admin page: approve students, add staff with faculty + subjects
+│   ├── student.html        a student's subjects and latest announcements
 │   ├── css/style.css       all the styling
 │   └── js/
-│       ├── api.js          fetch helper + login storage
+│       ├── api.js          fetch / upload / download helpers + login storage
 │       ├── login.js        sign-in page logic
+│       ├── courses.js      subjects page logic
+│       ├── course.js       one subject page logic
+│       ├── voice.js        speech to text (Web Speech API)
 │       ├── users.js        admin users page logic
 │       ├── student.js      student page logic
 │       └── dashboard.js    students page logic
@@ -56,15 +65,25 @@ wep/
 ├── server.js               BACK-END starting point (Express)
 ├── routes/
 │   ├── students.js         REST API for students (CRUD)
-│   ├── users.js            admin API: approve, add staff, delete
-│   └── auth.js             register + login
+│   ├── courses.js          subjects + their lectures and announcements
+│   ├── lectures.js         download / delete one lecture
+│   ├── announcements.js    newest announcements, delete one
+│   ├── users.js            admin API: approve, add staff, set faculty + subjects
+│   └── auth.js             register + login + me
 ├── middleware/
 │   ├── auth.js             checks the login token and the role
+│   ├── courseAccess.js     who may see / change a subject
 │   └── errorHandler.js     turns errors into JSON answers
 ├── models/
 │   ├── Student.js          Mongoose schema for a student
-│   └── User.js             Mongoose schema for a user
-├── config/db.js            connects to MongoDB
+│   ├── User.js             a user (role, faculty, year, subjects)
+│   ├── Course.js           a subject (code, name, faculty, year)
+│   ├── Lecture.js          lecture content (file in GridFS and/or a link)
+│   └── Announcement.js     a message to a subject's students
+├── config/
+│   ├── db.js               connects to MongoDB
+│   ├── departments.js      the list of faculties
+│   └── files.js            file uploads (multer) saved in MongoDB (GridFS)
 ├── seed.js                 adds the admin and sample students the first time
 └── .env.example            example settings
 ```
@@ -155,21 +174,48 @@ What to explain:
 | ------ | -------------------- | ----------------- | -------------- |
 | POST   | `/api/auth/register`      | Create a student account (waits for approval) | Everyone              |
 | POST   | `/api/auth/login`         | Sign in (approved accounts only)              | Everyone              |
+| GET    | `/api/auth/me`            | My fresh name, role, faculty and year         | Signed in             |
 | GET    | `/api/students`           | Read all students                             | Admin, instructor, doctor |
 | POST   | `/api/students`           | Create a student                              | Admin, instructor, doctor |
 | PUT    | `/api/students/:id`       | Update a student                              | Admin, instructor, doctor |
 | DELETE | `/api/students/:id`       | Delete a student                              | Admin only            |
 | GET    | `/api/users`              | List all accounts                             | Admin only            |
-| POST   | `/api/users`              | Add an instructor or a doctor                 | Admin only            |
+| POST   | `/api/users`              | Add an instructor or a doctor (faculty + subjects) | Admin only       |
+| PUT    | `/api/users/:id`          | Change faculty + subjects (staff) or faculty + year (student) | Admin only |
 | PUT    | `/api/users/:id/approve`  | Approve a student account                     | Admin only            |
 | DELETE | `/api/users/:id`          | Reject / delete an account                    | Admin only            |
+| GET    | `/api/courses`            | My subjects (admin: all)                      | Signed in             |
+| POST   | `/api/courses`            | Create a subject                              | Admin only            |
+| DELETE | `/api/courses/:id`        | Delete a subject with its content             | Admin only            |
+| GET    | `/api/courses/:id`        | One subject and its staff                     | Its staff and students |
+| GET    | `/api/courses/:id/lectures` | Lectures of a subject                       | Its staff and students |
+| POST   | `/api/courses/:id/lectures` | Upload a lecture (file and/or link)         | Its staff, admin      |
+| GET    | `/api/lectures/:id/file`  | Download a lecture file                       | Its staff and students |
+| DELETE | `/api/lectures/:id`       | Delete a lecture                              | Its staff, admin      |
+| GET    | `/api/courses/:id/announcements` | Announcements of a subject             | Its staff and students |
+| POST   | `/api/courses/:id/announcements` | Post an announcement                   | Its staff, admin      |
+| GET    | `/api/announcements`      | Newest announcements of all my subjects       | Signed in             |
+| DELETE | `/api/announcements/:id`  | Delete an announcement                        | Its staff, admin      |
 
 ## Accounts and roles
 
-- **Create account** always makes a **student** account. It cannot sign in until the admin approves it.
-- The **admin** opens **Manage users** to approve or reject new students, and to add **instructors** and **doctors**.
-- Instructors and doctors can use the students list. Only the admin can delete students and manage users.
-- A student who is approved only sees a welcome page.
+- **Create account** always makes a **student** account, with a faculty and a year.
+  It cannot sign in until the admin approves it.
+- The **admin** opens **Users** to approve or reject new students, and to create the accounts
+  of **instructors** and **doctors**: each gets ONE faculty and the subjects they teach in it.
+- The admin adds and deletes **subjects** on the **Subjects** page.
+- A doctor / instructor sees only their subjects. In each one they upload lectures (PDF,
+  PowerPoint, Word, ZIP, MP4... up to 20 MB, or a link) and post announcements. They see and
+  edit only the students of their own faculty. Only the admin can delete students.
+- A student sees the subjects of their faculty and year, downloads the lectures and reads
+  the announcements.
+
+## Voice typing (speech to text)
+
+On a subject page, **Speak** turns the doctor's voice into the announcement text, in
+English or Arabic. It uses the free Web Speech API built into the browser (no server, no key).
+It works in Chrome, Edge and Safari (not Firefox), on `https://` or `localhost`, after
+the user allows the microphone.
 
 ## What happens when you click "Add student"
 
@@ -214,5 +260,3 @@ Before putting the project online: set your own `JWT_SECRET`, `ADMIN_EMAIL` and
 4. **Settings** - in Render add the environment variables `MONGO_URI`, `JWT_SECRET`,
    `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
 5. Open the address Render gives you. The app is online.
-# roster
-# roster

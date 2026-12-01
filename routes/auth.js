@@ -2,11 +2,14 @@
 //
 //   POST /api/auth/register  -> create a new STUDENT account (waits for the admin)
 //   POST /api/auth/login     -> sign in (only approved accounts)
+//   GET  /api/auth/me        -> who am I? (fresh name, role, faculty and year)
 
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const DEPARTMENTS = require("../config/departments");
+const { requireLogin } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -20,13 +23,24 @@ function loginResponse(user) {
   );
   return {
     token,
-    user: { name: user.name, email: user.email, role: user.role },
+    user: publicUser(user),
+  };
+}
+
+// The parts of a user that the browser may see (never the password hash)
+function publicUser(user) {
+  return {
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    department: user.department,
+    level: user.level,
   };
 }
 
 // REGISTER
 router.post("/register", async (req, res) => {
-  const { name, email, password } = req.body || {};
+  const { name, email, password, department, level } = req.body || {};
 
   if (typeof password !== "string" || password.length < 6) {
     return res
@@ -34,12 +48,26 @@ router.post("/register", async (req, res) => {
       .json({ message: "Password must be at least 6 characters" });
   }
 
+  // A student chooses their faculty and year, so they see the right subjects
+  if (!DEPARTMENTS.includes(department)) {
+    return res.status(400).json({ message: "Choose your faculty" });
+  }
+  if (![1, 2, 3, 4].includes(Number(level))) {
+    return res.status(400).json({ message: "Choose your year (1 to 4)" });
+  }
+
   // Hash the password so nobody can read it, even inside the database
   const hashedPassword = await bcrypt.hash(password, 10);
 
   // role and approved are NOT read from the request, so nobody can choose them.
   // The model gives every new account: role = student, approved = false.
-  await User.create({ name, email, password: hashedPassword });
+  await User.create({
+    name,
+    email,
+    password: hashedPassword,
+    department,
+    level: Number(level),
+  });
 
   // No token here: the student must wait until the admin approves the account.
   res.status(201).json({
@@ -69,6 +97,12 @@ router.post("/login", async (req, res) => {
   }
 
   res.json(loginResponse(user));
+});
+
+// ME - the browser asks this when a page opens, so changes made by the admin show at once
+router.get("/me", requireLogin, async (req, res) => {
+  const user = await User.findById(req.user.id);
+  res.json(publicUser(user));
 });
 
 module.exports = router;

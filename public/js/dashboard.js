@@ -1,13 +1,5 @@
 // js/dashboard.js - the students page (Topic 4: JavaScript + Topic 5: fetch)
 
-const DEPARTMENTS = [
-  'Computer Science',
-  'Information Systems',
-  'Software Engineering',
-  'Artificial Intelligence',
-  'Cybersecurity',
-];
-
 // Not signed in? Go to the sign-in page. A student? Go to the student page.
 const user = getUser();
 if (!user) window.location.href = 'index.html';
@@ -44,23 +36,26 @@ const saveButton = document.getElementById('saveButton');
 
 const deleteDialog = document.getElementById('deleteDialog');
 const deleteText = document.getElementById('deleteText');
-const toast = document.getElementById('toast');
 
 // ---------- Set up the page ----------
 
-// Show who is signed in (top right corner)
-document.getElementById('userInitials').textContent = initials(user.name);
-document.getElementById('userName').textContent = user.name;
-document.getElementById('userRole').textContent = user.role[0].toUpperCase() + user.role.slice(1);
-document.getElementById('logoutButton').addEventListener('click', logout);
+let myDepartments = []; // the faculties this user works with
 
-// Only the admin sees the "Manage users" link (the server checks this too)
-if (user.role !== 'admin') document.getElementById('usersLink').remove();
+function setUpPage() {
+  // Show who is signed in (top right corner) and the links this user may use
+  setUpTopbar(user);
 
-// Fill the two department menus from the DEPARTMENTS list
-for (const department of DEPARTMENTS) {
-  departmentFilter.add(new Option(department));
-  departmentInput.add(new Option(department));
+  // The admin works with every faculty. A doctor or instructor only with their own faculty
+  // (the server checks this too), so the menus only offer that one.
+  myDepartments = user.role === 'admin' ? DEPARTMENTS : [user.department].filter(Boolean);
+  for (const department of myDepartments) {
+    departmentFilter.add(new Option(department));
+    departmentInput.add(new Option(department));
+  }
+  if (user.role !== 'admin') {
+    document.getElementById('departmentFilterField').hidden = true;
+    document.getElementById('pageTitle').textContent = 'Students of ' + (user.department || 'your faculty');
+  }
 }
 
 // ---------- READ: get the students and draw them ----------
@@ -199,7 +194,7 @@ function openForm(student) {
 
   nameInput.value = student ? student.name : '';
   emailInput.value = student ? student.email : '';
-  departmentInput.value = student ? student.department : '';
+  departmentInput.value = student ? student.department : myDepartments.length === 1 ? myDepartments[0] : '';
   levelInput.value = student ? student.level : '1';
   gpaInput.value = student ? student.gpa : '';
   studentFormError.textContent = '';
@@ -275,13 +270,12 @@ document.getElementById('confirmDeleteButton').addEventListener('click', async (
   deleteDialog.close();
 });
 
-// ---------- Toast: a short message at the bottom of the screen ----------
-
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add('show');
-  setTimeout(() => toast.classList.remove('show'), 2500);
-}
-
 // ---------- Start ----------
-loadStudents();
+// Get fresh data about me first (the admin may have changed my faculty)
+refreshUser()
+  .then((fresh) => {
+    Object.assign(user, fresh);
+    setUpPage();
+    loadStudents();
+  })
+  .catch((error) => showToast(error.message));

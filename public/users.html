@@ -12,9 +12,20 @@
 <body>
 
   <header class="topbar">
-    <a class="logo" href="dashboard.html">Roster</a>
+    <a class="logo" href="courses.html">Roster</a>
+
+    <nav class="topbar-links" aria-label="Main">
+      <a href="courses.html" data-only="admin doctor instructor">Subjects</a>
+      <a href="dashboard.html" data-only="admin doctor instructor">Students</a>
+      <a href="users.html" data-only="admin">Users</a>
+    </nav>
+
     <div class="topbar-user">
-      <a class="btn btn-quiet" href="dashboard.html">Students</a>
+      <span class="avatar" id="userInitials"></span>
+      <div class="topbar-user-text">
+        <strong id="userName"></strong>
+        <span id="userRole"></span>
+      </div>
       <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
     </div>
   </header>
@@ -32,6 +43,8 @@
           <tr>
             <th scope="col">Name</th>
             <th scope="col">Email</th>
+            <th scope="col">Faculty</th>
+            <th scope="col">Year</th>
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
         </thead>
@@ -40,31 +53,48 @@
     </div>
     <p class="empty" id="pendingEmpty" hidden>No accounts are waiting.</p>
 
-    <!-- 2. The admin adds an instructor or a doctor -->
+    <!-- 2. The admin creates the account of an instructor or a doctor,
+            with ONE faculty and the subjects they teach in it -->
     <h2>Add instructor or doctor</h2>
-    <form class="add-staff-form" id="staffForm" novalidate>
-      <div class="field">
-        <label for="staffName">Full name</label>
-        <input type="text" id="staffName" placeholder="Dr. Sara Ahmed">
+    <form class="panel-form" id="staffForm" novalidate>
+      <div class="form-grid">
+        <div class="field">
+          <label for="staffName">Full name</label>
+          <input type="text" id="staffName" placeholder="Dr. Sara Ahmed">
+        </div>
+        <div class="field">
+          <label for="staffEmail">Email</label>
+          <input type="email" id="staffEmail" placeholder="sara@school.edu">
+        </div>
+        <div class="field">
+          <label for="staffPassword">Password</label>
+          <input type="password" id="staffPassword" placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <div class="field">
+          <label for="staffRole">Role</label>
+          <select id="staffRole">
+            <option value="doctor">Doctor</option>
+            <option value="instructor">Instructor</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="staffDepartment">Faculty</label>
+          <select id="staffDepartment">
+            <option value="">Choose a faculty</option>
+          </select>
+        </div>
       </div>
-      <div class="field">
-        <label for="staffEmail">Email</label>
-        <input type="email" id="staffEmail" placeholder="sara@school.edu">
+
+      <fieldset class="subject-picker">
+        <legend>Subjects they teach</legend>
+        <div class="checks" id="staffSubjects"></div>
+      </fieldset>
+
+      <p class="form-error" id="staffError" role="alert"></p>
+      <div class="form-end">
+        <button type="submit" class="btn btn-primary">Create account</button>
       </div>
-      <div class="field">
-        <label for="staffPassword">Password</label>
-        <input type="password" id="staffPassword" placeholder="At least 6 characters">
-      </div>
-      <div class="field">
-        <label for="staffRole">Role</label>
-        <select id="staffRole">
-          <option value="instructor">Instructor</option>
-          <option value="doctor">Doctor</option>
-        </select>
-      </div>
-      <button type="submit" class="btn btn-primary">Add</button>
     </form>
-    <p class="form-error" id="staffError" role="alert"></p>
 
     <!-- 3. Everyone -->
     <h2>All accounts</h2>
@@ -75,6 +105,8 @@
             <th scope="col">Name</th>
             <th scope="col">Email</th>
             <th scope="col">Role</th>
+            <th scope="col">Faculty</th>
+            <th scope="col">Subjects / Year</th>
             <th scope="col">Status</th>
             <th scope="col"><span class="visually-hidden">Actions</span></th>
           </tr>
@@ -83,6 +115,40 @@
       </table>
     </div>
   </main>
+
+  <!-- Pop-up: change the faculty and subjects (staff) or faculty and year (student) -->
+  <dialog id="editDialog" aria-labelledby="editTitle">
+    <form id="editForm" novalidate>
+      <h2 id="editTitle">Edit</h2>
+
+      <div class="field">
+        <label for="editDepartment">Faculty</label>
+        <select id="editDepartment"></select>
+      </div>
+
+      <div class="field" id="editLevelField">
+        <label for="editLevel">Year</label>
+        <select id="editLevel">
+          <option value="1">Year 1</option>
+          <option value="2">Year 2</option>
+          <option value="3">Year 3</option>
+          <option value="4">Year 4</option>
+        </select>
+      </div>
+
+      <fieldset class="subject-picker" id="editSubjectsField">
+        <legend>Subjects they teach</legend>
+        <div class="checks" id="editSubjects"></div>
+      </fieldset>
+
+      <p class="form-error" id="editError" role="alert"></p>
+
+      <div class="dialog-buttons">
+        <button type="button" class="btn btn-quiet" id="editCancel">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
+      </div>
+    </form>
+  </dialog>
 
   <div class="toast" id="toast" role="status"></div>
 

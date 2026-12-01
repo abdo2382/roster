@@ -3,13 +3,7 @@
 
 const mongoose = require('mongoose');
 
-const DEPARTMENTS = [
-  'Computer Science',
-  'Information Systems',
-  'Software Engineering',
-  'Artificial Intelligence',
-  'Cybersecurity',
-];
+const DEPARTMENTS = require('../config/departments');
 
 const studentSchema = new mongoose.Schema(
   {

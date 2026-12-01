@@ -36,6 +36,9 @@ app.use((req, res, next) => {
 app.use('/api/auth', require('./routes/auth'));         // register + login
 app.use('/api/users', require('./routes/users'));       // admin: approve students, add staff
 app.use('/api/students', require('./routes/students')); // CRUD for students
+app.use('/api/courses', require('./routes/courses'));   // subjects + their lectures and announcements
+app.use('/api/lectures', require('./routes/lectures')); // download / delete one lecture
+app.use('/api/announcements', require('./routes/announcements')); // news from all my subjects
 
 // Any other /api address does not exist -> 404
 app.use('/api', (req, res) => {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roster - Student</title>
+  <title>Roster - My subjects</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
@@ -13,11 +13,16 @@
 
   <header class="topbar">
     <a class="logo" href="student.html">Roster</a>
+
+    <nav class="topbar-links" aria-label="Main">
+      <a href="student.html" data-only="student">My subjects</a>
+    </nav>
+
     <div class="topbar-user">
       <span class="avatar" id="userInitials"></span>
       <div class="topbar-user-text">
         <strong id="userName"></strong>
-        <span>Student</span>
+        <span id="userRole"></span>
       </div>
       <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
     </div>
@@ -25,10 +30,40 @@
 
   <main class="page">
     <div class="page-head">
-      <h1 id="welcome">Welcome</h1>
+      <div>
+        <h1 id="welcome">Welcome</h1>
+        <p class="page-sub" id="studentInfo"></p>
+      </div>
     </div>
-    <p>Your account is approved. Your instructors and doctors will manage your records.</p>
+
+    <div class="student-columns">
+      <!-- The subjects of my faculty and my year -->
+      <section aria-labelledby="subjectsTitle">
+        <h2 id="subjectsTitle">My subjects</h2>
+        <div class="subject-grid" id="courseGrid"></div>
+        <p class="empty empty-small" id="courseEmpty" hidden></p>
+      </section>
+
+      <!-- The newest announcements from all my subjects -->
+      <section aria-labelledby="newsTitle">
+        <h2 id="newsTitle">Latest announcements</h2>
+        <ul class="item-list" id="announcementList"></ul>
+        <p class="empty empty-small" id="announcementEmpty" hidden>No announcements yet.</p>
+      </section>
+    </div>
   </main>
+
+  <template id="courseTemplate">
+    <article class="subject-card">
+      <a class="subject-link">
+        <span class="subject-code"></span>
+        <strong class="subject-name"></strong>
+        <span class="subject-staff"></span>
+      </a>
+    </article>
+  </template>
+
+  <div class="toast" id="toast" role="status"></div>
 
   <script src="js/api.js"></script>
   <script src="js/student.js"></script>

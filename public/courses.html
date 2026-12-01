@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Roster - Subjects</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Gabarito:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="logo" href="courses.html">Roster</a>
+
+    <nav class="topbar-links" aria-label="Main">
+      <a href="courses.html" data-only="admin doctor instructor">Subjects</a>
+      <a href="dashboard.html" data-only="admin doctor instructor">Students</a>
+      <a href="users.html" data-only="admin">Users</a>
+    </nav>
+
+    <div class="topbar-user">
+      <span class="avatar" id="userInitials"></span>
+      <div class="topbar-user-text">
+        <strong id="userName"></strong>
+        <span id="userRole"></span>
+      </div>
+      <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-head">
+      <div>
+        <h1 id="pageTitle">Subjects</h1>
+        <p class="page-sub" id="pageSub"></p>
+      </div>
+    </div>
+
+    <!-- Only the admin sees this form: add a subject to a faculty -->
+    <form class="panel-form" id="courseForm" novalidate hidden>
+      <h2 class="panel-title">Add a subject</h2>
+      <div class="form-grid">
+        <div class="field">
+          <label for="courseCode">Code</label>
+          <input type="text" id="courseCode" placeholder="CS205" maxlength="9">
+        </div>
+        <div class="field field-span-2">
+          <label for="courseName">Subject name</label>
+          <input type="text" id="courseName" placeholder="Operating Systems">
+        </div>
+        <div class="field">
+          <label for="courseDepartment">Faculty</label>
+          <select id="courseDepartment">
+            <option value="">Choose a faculty</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="courseLevel">Year</label>
+          <select id="courseLevel">
+            <option value="1">Year 1</option>
+            <option value="2">Year 2</option>
+            <option value="3">Year 3</option>
+            <option value="4">Year 4</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-error" id="courseError" role="alert"></p>
+      <div class="form-end">
+        <button type="submit" class="btn btn-primary">Add subject</button>
+      </div>
+    </form>
+
+    <div class="toolbar" id="courseToolbar" hidden>
+      <div class="field">
+        <label for="courseFilter">Faculty</label>
+        <select id="courseFilter">
+          <option value="">All faculties</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- One card for every subject (js/courses.js copies the template) -->
+    <section class="subject-grid" id="courseGrid" aria-label="Subjects"></section>
+    <p class="empty" id="courseEmpty" hidden></p>
+  </main>
+
+  <template id="courseTemplate">
+    <article class="subject-card">
+      <a class="subject-link">
+        <span class="subject-code"></span>
+        <strong class="subject-name"></strong>
+        <span class="subject-meta"></span>
+        <span class="subject-staff"></span>
+      </a>
+      <button type="button" class="btn btn-small btn-danger subject-delete">Delete</button>
+    </article>
+  </template>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="js/api.js"></script>
+  <script src="js/courses.js"></script>
+</body>
+</html>

@@ -12,6 +12,9 @@ const formTitle = document.getElementById('formTitle');
 const authForm = document.getElementById('authForm');
 const nameField = document.getElementById('nameField');
 const nameInput = document.getElementById('name');
+const studyFields = document.getElementById('studyFields');
+const departmentInput = document.getElementById('department');
+const levelInput = document.getElementById('level');
 const emailInput = document.getElementById('email');
 const passwordInput = document.getElementById('password');
 const formError = document.getElementById('formError');
@@ -24,6 +27,9 @@ const cardEmail = document.getElementById('cardEmail');
 
 let mode = 'login'; // 'login' or 'register'
 
+// Fill the faculty menu from the DEPARTMENTS list (js/api.js)
+for (const department of DEPARTMENTS) departmentInput.add(new Option(department));
+
 // ---------- Switch between "Sign in" and "Create account" ----------
 function setMode(newMode) {
   mode = newMode;
@@ -32,6 +38,7 @@ function setMode(newMode) {
   loginTab.classList.toggle('active', !isRegister);
   registerTab.classList.toggle('active', isRegister);
   nameField.hidden = !isRegister;
+  studyFields.hidden = !isRegister;
 
   formTitle.textContent = isRegister ? 'Create your account' : 'Welcome back';
   submitButton.textContent = isRegister ? 'Create account' : 'Sign in';
@@ -61,6 +68,7 @@ emailInput.addEventListener('input', updateCard);
 // Returns a message if something is wrong, or '' if everything is fine.
 function checkForm(name, email, password) {
   if (mode === 'register' && name.length < 3) return 'Enter your full name (at least 3 letters).';
+  if (mode === 'register' && departmentInput.value === '') return 'Choose your faculty.';
   if (!isEmail(email)) return 'Enter a valid email address, like you@school.edu.';
   if (password.length < 6) return 'The password needs at least 6 characters.';
   return '';
@@ -84,7 +92,13 @@ authForm.addEventListener('submit', async (event) => {
   try {
     if (mode === 'register') {
       // The new account must wait for the admin, so we do NOT sign in here.
-      const data = await api('/auth/register', 'POST', { name, email, password });
+      const data = await api('/auth/register', 'POST', {
+        name,
+        email,
+        password,
+        department: departmentInput.value,
+        level: Number(levelInput.value),
+      });
       setMode('login');
       formSuccess.textContent = data.message;
       return;

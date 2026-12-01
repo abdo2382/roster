@@ -1,4 +1,13 @@
-// js/api.js - small helpers used by both pages (Topic 5: HTTP, AJAX & JSON)
+// js/api.js - small helpers used by every page (Topic 5: HTTP, AJAX & JSON)
+
+// The faculties of the university (the server has the same list in config/departments.js)
+const DEPARTMENTS = [
+  'Computer Science',
+  'Information Systems',
+  'Software Engineering',
+  'Artificial Intelligence',
+  'Cybersecurity',
+];
 
 // ---------- Talking to the server ----------
 
@@ -25,6 +34,27 @@ async function api(path, method = 'GET', body) {
     throw new Error('Cannot reach the server. Check that it is running.');
   }
 
+  return readAnswer(response, token);
+}
+
+// Sends a form that has a file in it (multipart/form-data).
+// We do NOT set Content-Type: the browser adds it with the right "boundary".
+async function apiUpload(path, formData) {
+  const token = localStorage.getItem('token');
+  let response;
+  try {
+    response = await fetch('/api' + path, {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token },
+      body: formData,
+    });
+  } catch (error) {
+    throw new Error('Cannot reach the server. Check that it is running.');
+  }
+  return readAnswer(response, token);
+}
+
+async function readAnswer(response, token) {
   const data = await response.json(); // JSON text -> JavaScript object
 
   // 401 while signed in = the token is old, so go back to the sign-in page
@@ -34,6 +64,24 @@ async function api(path, method = 'GET', body) {
   if (!response.ok) throw new Error(data.message);
 
   return data;
+}
+
+// Downloads a protected file. A normal link cannot send our token,
+// so we fetch the file, turn it into a temporary link and click it.
+async function downloadFile(path, fileName) {
+  const response = await fetch('/api' + path, {
+    headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
+  });
+  if (!response.ok) {
+    const data = await response.json();
+    throw new Error(data.message);
+  }
+  const blob = await response.blob();
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
 // ---------- Remembering who is signed in ----------
@@ -48,9 +96,36 @@ function getUser() {
   return JSON.parse(localStorage.getItem('user'));
 }
 
-// Students have their own page. Admin, instructor and doctor use the students page.
+// Students have their own page. Admin, instructor and doctor start on their subjects.
 function homePage(user) {
-  return user.role === 'student' ? 'student.html' : 'dashboard.html';
+  return user.role === 'student' ? 'student.html' : 'courses.html';
+}
+
+// Fills the top bar (name, role, links) and hides the links this user may not use
+function setUpTopbar(user) {
+  document.getElementById('userInitials').textContent = initials(user.name);
+  document.getElementById('userName').textContent = user.name;
+  document.getElementById('userRole').textContent =
+    roleName(user.role) + (user.department ? ' · ' + user.department : '');
+  document.getElementById('logoutButton').addEventListener('click', logout);
+
+  for (const link of document.querySelectorAll('[data-only]')) {
+    const allowed = link.dataset.only.split(' ');
+    if (!allowed.includes(user.role)) link.remove();
+  }
+  // Mark the link of the page we are on
+  for (const link of document.querySelectorAll('.topbar-links a')) {
+    if (link.getAttribute('href') === location.pathname.split('/').pop()) {
+      link.setAttribute('aria-current', 'page');
+    }
+  }
+}
+
+// Asks the server for fresh data about me (the admin may have changed my faculty)
+async function refreshUser() {
+  const fresh = await api('/auth/me');
+  localStorage.setItem('user', JSON.stringify(fresh));
+  return fresh;
 }
 
 function logout() {
@@ -71,4 +146,31 @@ function initials(name) {
 
 function isEmail(text) {
   return /^\S+@\S+\.\S+$/.test(text);
+}
+
+// "doctor" -> "Doctor"
+function roleName(role) {
+  return role[0].toUpperCase() + role.slice(1);
+}
+
+// 2026-12-01T12:15:07Z -> "1 Dec 2026, 14:15"
+function formatDate(text) {
+  return new Date(text).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+// 2150000 -> "2.1 MB"
+function formatSize(bytes) {
+  if (bytes < 1024 * 1024) return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+// ---------- Toast: a short message at the bottom of the screen ----------
+// Every page has <div class="toast" id="toast" role="status"></div>
+let toastTimer;
+function showToast(message) {
+  const toast = document.getElementById('toast');
+  toast.textContent = message;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove('show'), 2800);
 }

@@ -1,6 +1,7 @@
 // models/User.js - a person who can sign in to the system (Topic 8: Authentication)
 
 const mongoose = require('mongoose');
+const DEPARTMENTS = require('../config/departments');
 
 const userSchema = new mongoose.Schema({
   name: {
@@ -32,6 +33,20 @@ const userSchema = new mongoose.Schema({
 
   // false = waiting for the admin. Only an approved account can sign in.
   approved: { type: Boolean, default: false },
+
+  // The faculty this person belongs to. Students choose it when they register;
+  // the admin sets it for doctors and instructors. The admin has no faculty.
+  department: {
+    type: String,
+    enum: { values: DEPARTMENTS, message: 'Choose a faculty from the list' },
+  },
+
+  // Students only: the year they are in (1 to 4). They see the subjects of this year.
+  level: { type: Number, min: 1, max: 4 },
+
+  // Doctors and instructors only: the subjects the admin gave them.
+  // They can upload lectures and post announcements only in these subjects.
+  courses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
 });
 
 module.exports = mongoose.model('User', userSchema);

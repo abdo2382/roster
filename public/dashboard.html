@@ -15,7 +15,13 @@
 
   <!-- ===== Top bar ===== -->
   <header class="topbar">
-    <a class="logo" href="dashboard.html">Roster</a>
+    <a class="logo" href="courses.html">Roster</a>
+
+    <nav class="topbar-links" aria-label="Main">
+      <a href="courses.html" data-only="admin doctor instructor">Subjects</a>
+      <a href="dashboard.html" data-only="admin doctor instructor">Students</a>
+      <a href="users.html" data-only="admin">Users</a>
+    </nav>
 
     <div class="topbar-user">
       <span class="avatar" id="userInitials"></span>
@@ -23,7 +29,6 @@
         <strong id="userName"></strong>
         <span id="userRole"></span>
       </div>
-      <a class="btn btn-quiet" href="users.html" id="usersLink">Manage users</a>
       <button type="button" class="btn btn-quiet" id="logoutButton">Sign out</button>
     </div>
   </header>
@@ -32,7 +37,7 @@
 
     <!-- ===== Title + main action ===== -->
     <div class="page-head">
-      <h1>Students</h1>
+      <h1 id="pageTitle">Students</h1>
       <button type="button" class="btn btn-primary" id="addButton">Add student</button>
     </div>
 
@@ -66,7 +71,7 @@
         <input type="search" id="searchInput" placeholder="Name or email">
       </div>
 
-      <div class="field">
+      <div class="field" id="departmentFilterField">
         <label for="departmentFilter">Department</label>
         <select id="departmentFilter">
           <option value="">All departments</option>

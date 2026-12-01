@@ -1,0 +1,38 @@
+// models/Course.js - one subject taught in a faculty (for example "CS201 Data Structures")
+// The admin creates subjects and gives each doctor / instructor the subjects they teach.
+
+const mongoose = require('mongoose');
+const DEPARTMENTS = require('../config/departments');
+
+const courseSchema = new mongoose.Schema(
+  {
+    code: {
+      type: String,
+      required: [true, 'Subject code is required'],
+      unique: true, // two subjects cannot share one code
+      uppercase: true,
+      trim: true,
+      match: [/^[A-Z]{2,5}\s?\d{2,4}$/, 'Code must look like CS101'],
+    },
+    name: {
+      type: String,
+      required: [true, 'Subject name is required'],
+      trim: true,
+      minlength: [3, 'Subject name must be at least 3 letters'],
+    },
+    department: {
+      type: String,
+      required: [true, 'Faculty is required'],
+      enum: { values: DEPARTMENTS, message: 'Choose a faculty from the list' },
+    },
+    level: {
+      type: Number,
+      required: [true, 'Year is required'],
+      min: [1, 'Year must be between 1 and 4'],
+      max: [4, 'Year must be between 1 and 4'],
+    },
+  },
+  { timestamps: true }
+);
+
+module.exports = mongoose.model('Course', courseSchema);

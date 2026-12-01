@@ -39,8 +39,8 @@
       </div>
 
       <div class="login-intro">
-        <h1>Every student on one roster.</h1>
-        <p>Add students, update their grades and find anyone in seconds.</p>
+        <h1>Your whole faculty in one place.</h1>
+        <p>Lectures, announcements and students: doctors share, students keep up.</p>
       </div>
     </section>
 
@@ -62,6 +62,25 @@
           <div class="field" id="nameField" hidden>
             <label for="name">Full name</label>
             <input type="text" id="name" autocomplete="name" placeholder="Sara Ahmed">
+          </div>
+
+          <!-- Only shown when creating an account: the student's faculty and year -->
+          <div class="field-row" id="studyFields" hidden>
+            <div class="field">
+              <label for="department">Faculty</label>
+              <select id="department">
+                <option value="">Choose</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="level">Year</label>
+              <select id="level">
+                <option value="1">Year 1</option>
+                <option value="2">Year 2</option>
+                <option value="3">Year 3</option>
+                <option value="4">Year 4</option>
+              </select>
+            </div>
           </div>
 
           <div class="field">

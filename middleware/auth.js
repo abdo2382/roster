@@ -17,7 +17,14 @@ async function requireLogin(req, res, next) {
     const user = await User.findById(payload.id);
     if (!user || !user.approved) throw new Error('not allowed');
 
-    req.user = { id: user._id, name: user.name, role: user.role };
+    req.user = {
+      id: user._id,
+      name: user.name,
+      role: user.role,
+      department: user.department, // the faculty (empty for the admin)
+      level: user.level,           // students only
+      courses: user.courses.map(String), // ids of the subjects a doctor / instructor teaches
+    };
     next();
   } catch (error) {
     res.status(401).json({ message: 'Please sign in first' });
