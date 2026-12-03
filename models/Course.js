@@ -50,4 +50,7 @@ const courseSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index: the subjects list is sorted by year, then term, then code
+courseSchema.index({ level: 1, term: 1, code: 1 });
+
 module.exports = mongoose.model('Course', courseSchema);

@@ -1,11 +1,11 @@
 // routes/students.js - the RESTful API for students (Topic 6 + Topic 7: CRUD)
 //
-//   GET    /api/students              -> Read all students
-//   POST   /api/students              -> Create a student
-//   PUT    /api/students/:id          -> Update a student
-//   PUT    /api/students/:id/courses  -> Choose the subjects a student takes
-//   GET    /api/students/:id/transcript -> The student's published grades and GPA
-//   DELETE /api/students/:id          -> Delete a student and their account (admin only)
+//   GET    /api/v1/students              -> Read all students
+//   POST   /api/v1/students              -> Create a student
+//   PUT    /api/v1/students/:id          -> Update a student
+//   PUT    /api/v1/students/:id/courses  -> Choose the subjects a student takes
+//   GET    /api/v1/students/:id/transcript -> The student's published grades and GPA
+//   DELETE /api/v1/students/:id          -> Delete a student and their account (admin only)
 //
 // The admin, doctors and instructors can use all of these, except DELETE (admin only).
 

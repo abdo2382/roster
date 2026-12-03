@@ -1,13 +1,13 @@
 // routes/assignments.js - assignments and the files students hand in
 //
-//   GET    /api/courses/:courseId/assignments  -> the assignments of a subject (+ my submission)
-//   POST   /api/courses/:courseId/assignments  -> give a new assignment          (its staff)
-//   GET    /api/assignments/:id/file           -> download the assignment sheet
-//   DELETE /api/assignments/:id                -> delete an assignment           (its staff)
-//   POST   /api/assignments/:id/submit         -> hand in a file                 (a student of the subject)
-//   GET    /api/assignments/:id/submissions    -> everything handed in           (its staff)
-//   GET    /api/submissions/:id/file           -> download a handed-in file      (its staff, or the student)
-//   PUT    /api/submissions/:id                -> give a mark and feedback       (its staff)
+//   GET    /api/v1/courses/:courseId/assignments  -> the assignments of a subject (+ my submission)
+//   POST   /api/v1/courses/:courseId/assignments  -> give a new assignment          (its staff)
+//   GET    /api/v1/assignments/:id/file           -> download the assignment sheet
+//   DELETE /api/v1/assignments/:id                -> delete an assignment           (its staff)
+//   POST   /api/v1/assignments/:id/submit         -> hand in a file                 (a student of the subject)
+//   GET    /api/v1/assignments/:id/submissions    -> everything handed in           (its staff)
+//   GET    /api/v1/submissions/:id/file           -> download a handed-in file      (its staff, or the student)
+//   PUT    /api/v1/submissions/:id                -> give a mark and feedback       (its staff)
 //
 // Every route lists its own middleware: requireLogin first, then who may use it.
 

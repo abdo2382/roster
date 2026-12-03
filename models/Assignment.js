@@ -32,4 +32,7 @@ const assignmentSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index: the assignments of one subject, nearest deadline first
+assignmentSchema.index({ course: 1, dueDate: 1 });
+
 module.exports = mongoose.model('Assignment', assignmentSchema);

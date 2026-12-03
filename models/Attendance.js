@@ -18,4 +18,7 @@ const attendanceSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index: the sessions of one subject, by date
+attendanceSchema.index({ course: 1, date: 1 });
+
 module.exports = mongoose.model('Attendance', attendanceSchema);

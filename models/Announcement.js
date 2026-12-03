@@ -23,4 +23,7 @@ const announcementSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index: the announcements of one subject, newest first
+announcementSchema.index({ course: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Announcement', announcementSchema);

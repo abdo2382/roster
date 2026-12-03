@@ -1,0 +1,82 @@
+# CI/CD pipeline (GitHub Actions)
+#
+# Every push and every pull request:  install -> start the app with a test database -> run all tests.
+# A push to main that passes the tests: ask Render to deploy the new version.
+#
+# One-time setup on Render: Settings -> Deploy Hook -> copy the address,
+# then on GitHub: Settings -> Secrets and variables -> Actions -> New secret named RENDER_DEPLOY_HOOK.
+# Also on Render: set Auto-Deploy to "Off" (this pipeline deploys) and Health Check Path to /api/health.
+
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # A real MongoDB just for the tests (it is deleted when the job ends)
+    services:
+      mongo:
+        image: mongo:7
+        ports:
+          - 27017:27017
+
+    env:
+      MONGO_URI: mongodb://localhost:27017/roster_test
+      JWT_SECRET: ci-only-secret-not-used-anywhere-else
+      MONGOMS_DISABLE_POSTINSTALL: 1 # we use the MongoDB above, so skip downloading the demo one
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Start the server
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://localhost:3000/api/health && exit 0
+            sleep 2
+          done
+          cat server.log
+          exit 1
+
+      - name: Add the demo data
+        run: npm run demo-data
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Show the server log if something failed
+        if: failure()
+        run: cat server.log
+
+  deploy:
+    needs: test # only runs when every test passed
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Ask Render to deploy
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "The RENDER_DEPLOY_HOOK secret is not set, so nothing was deployed."
+            exit 1
+          fi
+          curl -sf -X POST "$RENDER_DEPLOY_HOOK"
+          echo "Render started the deploy."

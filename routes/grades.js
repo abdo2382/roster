@@ -1,9 +1,9 @@
 // routes/grades.js - the grade sheet of a subject, publishing it, and the student's transcript
 //
-//   GET /api/courses/:courseId/grades              -> staff: the whole sheet / student: my grade (if published)
-//   PUT /api/courses/:courseId/grades/:studentId   -> save one student's marks     (its staff)
-//   PUT /api/courses/:courseId/publish             -> show / hide grades to students (doctor, admin)
-//   GET /api/grades/me                             -> my transcript and GPA        (student)
+//   GET /api/v1/courses/:courseId/grades              -> staff: the whole sheet / student: my grade (if published)
+//   PUT /api/v1/courses/:courseId/grades/:studentId   -> save one student's marks     (its staff)
+//   PUT /api/v1/courses/:courseId/publish             -> show / hide grades to students (doctor, admin)
+//   GET /api/v1/grades/me                             -> my transcript and GPA        (student)
 //
 // Who may enter what (like most universities):
 //   instructor (teaching assistant) -> coursework only

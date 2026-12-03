@@ -1,10 +1,10 @@
 // routes/users.js - the admin manages accounts (Topic 8: Authorization)
 //
-//   GET    /api/users             -> list all users
-//   POST   /api/users             -> add an instructor or a doctor with the subjects they teach
-//   PUT    /api/users/:id         -> change the subjects of a doctor / instructor
-//   PUT    /api/users/:id/approve -> approve a student account (adds them to the students list)
-//   DELETE /api/users/:id         -> reject / remove an account
+//   GET    /api/v1/users             -> list all users
+//   POST   /api/v1/users             -> add an instructor or a doctor with the subjects they teach
+//   PUT    /api/v1/users/:id         -> change the subjects of a doctor / instructor
+//   PUT    /api/v1/users/:id/approve -> approve a student account (adds them to the students list)
+//   DELETE /api/v1/users/:id         -> reject / remove an account
 
 const express = require('express');
 const bcrypt = require('bcryptjs');

@@ -49,4 +49,8 @@ const userSchema = new mongoose.Schema({
   courses: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Course' }],
 });
 
+// Indexes make the most common searches fast
+userSchema.index({ courses: 1 });           // the staff of one subject
+userSchema.index({ role: 1, approved: 1 }); // accounts waiting for approval, staff lists
+
 module.exports = mongoose.model('User', userSchema);
