@@ -9,6 +9,34 @@ student-records system for grades). Four roles work together:
 - **Instructor** (teaching assistant): section material, assignments, attendance, coursework marks.
 - **Student**: downloads lectures, hands in assignments, sees attendance, grades, transcript and GPA.
 
+## Live demo
+
+**<https://roster-4-l8ur.onrender.com>** (free Render plan: the first visit after a quiet
+period can take about 30 seconds while the server wakes up).
+
+| Role | Email | Password |
+| ---- | ----- | -------- |
+| Admin | `admin@roster.edu` | `admin123` |
+| Doctor | `sara.ahmed@roster.edu` | `demo1234` |
+| Instructor (TA) | `omar.nabil@roster.edu` | `demo1234` |
+| Student | `mona.hany@roster.edu` | `demo1234` |
+
+Health check: <https://roster-4-l8ur.onrender.com/api/health>
+
+## Architecture
+
+```mermaid
+flowchart LR
+  B["Browser<br/>HTML, CSS, JavaScript"] -- "HTTPS + JSON<br/>Bearer token" --> R
+  subgraph Render["Render (Node.js web service)"]
+    R["Express server<br/>helmet, CORS, rate limit"] --> A["/api/v1 routes<br/>auth, users, students, courses,<br/>assignments, attendance, grades"]
+    A --> M["Middleware<br/>requireLogin, roles, loadCourse"]
+    R --> H["/api/health"]
+  end
+  A -- Mongoose --> D[("MongoDB Atlas<br/>9 collections + GridFS files")]
+  G["GitHub push to main"] --> C["GitHub Actions<br/>53 tests"] -- "tests pass" --> Render
+```
+
 **Front-end:** HTML, CSS, JavaScript (no framework)
 **Back-end:** Node.js + Express
 **Database:** MongoDB + Mongoose
@@ -38,6 +66,19 @@ a small demo MongoDB by itself and saves the data in the `demo-data` folder.
 The first start downloads MongoDB once (about 290 MB), so it can take a few minutes.
 To use a real database (for example MongoDB Atlas), copy `.env.example` to `.env`
 and put your connection string in `MONGO_URI`.
+
+### Demo data and tests
+
+On an **empty** database (never the real one), with the server running:
+
+```bash
+npm run demo-data   # doctors, instructors, students, lectures, assignments, attendance, grades
+npm test            # 53 end-to-end tests: every role, allowed and refused actions, security
+```
+
+Demo accounts use the password `demo1234`, for example `sara.ahmed@roster.edu` (doctor),
+`omar.nabil@roster.edu` (instructor) and `mona.hany@roster.edu` (student).
+Set `ROSTER_URL` if the server is not on `http://localhost:3000`.
 
 ---
 
@@ -84,7 +125,8 @@ wep/
 ├── middleware/
 │   ├── auth.js             checks the login token and the role
 │   ├── courseAccess.js     who may see / change a subject
-│   └── errorHandler.js     turns errors into JSON answers
+│   ├── errorHandler.js     turns errors into JSON answers
+│   └── security.js         security headers, CORS, rate limits
 ├── models/
 │   ├── User.js             an account (admin, doctor, instructor, student)
 │   ├── Student.js          a student record (year, GPA, the subjects they take)
@@ -101,6 +143,10 @@ wep/
 │   ├── curriculum.js       the 48 subjects (4 years x 2 terms x 6)
 │   ├── grading.js          marks out of 100, grade letters, pass mark
 │   └── files.js            file uploads (multer) saved in MongoDB (GridFS)
+├── tests/
+│   ├── api-tests.js        53 end-to-end tests
+│   └── demo-data.js        fills an empty database with demo data
+├── .github/workflows/ci.yml  CI/CD: test on every push, deploy main to Render
 ├── seed.js                 first-run data + one-time database update
 └── .env.example            example settings
 ```
@@ -109,89 +155,69 @@ wep/
 
 ## Team split (5 members)
 
-Each member owns some files and explains the course topics inside them.
+Each member owns one part of the system: the code, its testing and its explanation.
+Every member has a detailed Arabic guide to their tasks and code (member files).
 
-### Member 1 - HTML and how the web works (Topics 1, 2)
+### Part 1 - Abdelrahman Alaa (team leader): accounts, permissions and voice typing
 
-Files: `public/index.html`, `public/course.html`, `public/dashboard.html`, `public/transcript.html`
+Files: `server.js`, `routes/auth.js`, `routes/users.js`, `middleware/auth.js`,
+`middleware/courseAccess.js`, `models/User.js`, `public/js/voice.js`
 
-What to explain:
+- The server and the order of the middleware.
+- Sign up (always an unapproved student), login with bcrypt and a JWT, `/api/v1/auth/me`.
+- `requireLogin`, `requireAdmin`, `requireStaff`, and the subject rules
+  `canManageCourse` / `canViewCourse` / `loadCourse`.
+- The admin: approving students (adds them to the Students list), creating doctors and
+  instructors with their subjects.
+- Speech to text for announcements with the Web Speech API (English and Arabic).
+- Leading the team: splitting the work and joining the parts on GitHub.
 
-- The browser (client) asks the server for a page with HTTP, and the server answers.
-- Semantic tags: `<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<table>`, `<dialog>`.
-- Forms: `<form>`, `<label for>`, `<input type="email">`, `<input type="file">`, `<select>`, `<textarea>`.
-- `<details>` and `<summary>`: the "Upload a lecture" box opens and closes with no JavaScript.
-- Tabs with ARIA: `role="tablist"`, `role="tab"`, `aria-selected`, `role="tabpanel"`.
-- `<template>`: HTML that is not shown until JavaScript copies it (students table).
-- Accessibility: every input has a label, `aria-label`, `role="alert"`, `dir="auto"` for Arabic.
+### Part 2 - Ahmed Belal: students and subjects API
 
-### Member 2 - CSS and design (Topic 3)
+Files: `routes/students.js`, `routes/courses.js`, `routes/lectures.js`,
+`routes/announcements.js`, `routes/assignments.js`, `routes/attendance.js`,
+`routes/grades.js`, `middleware/errorHandler.js`, `config/curriculum.js`
 
-File: `public/css/style.css`
+- The 48-subject curriculum and the subjects API (list by role, add, edit, delete with clean-up).
+- Students CRUD, choosing each student's subjects from any year (carried-over subjects),
+  and the transcript route.
+- Lectures (file or link) and announcements.
+- Assignments (deadline, late flag, no re-hand-in after marking, marks), attendance, and
+  grades (instructors: coursework only; doctors publish).
+- One error handler that turns every error into a clear JSON answer (400, 404, 409, 500).
 
-What to explain:
+### Part 3 - Ahmed Mohamed: front end and design
 
-- CSS variables in `:root`, and one variable per year: `.year-1 { --year: #3d5bd9; }`.
-  The cards and the subject cover read `var(--year)`, so the color shows the year.
-- The notebook cover: `repeating-linear-gradient` draws the lines,
-  `box-shadow: inset` draws the spine. No images.
-- **Flexbox**: top bar, tabs, buttons, announcement header.
-- **CSS Grid**: subject cards (`repeat(auto-fill, minmax(250px, 1fr))`), the lecture row
-  (file type, text, delete), the sign-in page.
-- **Responsive design**: media queries at 900px and 720px.
-- `unicode-bidi: plaintext`: each line of an announcement gets its own direction
-  (Arabic right-to-left, English left-to-right).
+Files: `public/*.html`, `public/css/style.css`, `public/js/api.js`, `subjects.js`,
+`course.js`, `assignments.js`, `attendance.js`, `grades.js`, `dashboard.js`,
+`users.js`, `student.js`, `transcript.js`, `login.js`
 
-### Member 3 - JavaScript in the browser (Topics 4, 5)
+- Semantic HTML, forms, `<dialog>`, `<details>`, `<template>`, ARIA tabs, accessibility.
+- The design system: CSS variables, year colors, the notebook cover in pure CSS,
+  Flexbox and Grid, responsive design down to phones, Arabic and English text direction.
+- `fetch` with JSON and the token, file upload with `FormData`, protected downloads.
+- The subject page and its five tabs, the transcript page, the Students page.
 
-Files: `public/js/api.js`, `public/js/subjects.js`, `public/js/course.js`, `public/js/voice.js`,
-`public/js/assignments.js`, `public/js/attendance.js`, `public/js/grades.js`
+### Part 4 - Eyad Haitham: database
 
-What to explain:
+Files: `config/db.js`, `models/*.js`, `config/files.js`, `config/grading.js`, `seed.js`
 
-- DOM: `make()` creates elements, `textContent` (safe against HTML), `classList`, `hidden`.
-- Reusing code: `drawSubjectGroups()` draws the cards on 3 pages, `drawSubjectChecklist()`
-  draws the check boxes on 2 pages.
-- Events: `click`, `submit`, `event.preventDefault()`. Tabs: `showTab()` hides one panel.
-- AJAX: `api()` sends and reads **JSON** with `fetch`. `apiUpload()` sends a file with
-  `FormData`. `downloadFile()` downloads a protected file with the token.
-- Speech to text: `voice.js` uses the browser's `SpeechRecognition`.
-- One file per tab: each tab file has a `load...()` function, and `course.js` calls them all.
-- `localStorage` keeps the login token in the browser.
+- MongoDB Atlas (and the local demo database), the nine Mongoose schemas and references.
+- Files in GridFS with multer (allowed types, 20 MB limit).
+- Grading rules and the GPA weighted by credit hours.
+- Sample data and the one-time migration.
+- Atlas security: the app's database user and the IP access list.
 
-### Member 4 - Back-end with Node.js and Express (Topic 6)
+### Part 5 - Manna allah Elsaied: testing and hosting
 
-Files: `server.js`, `routes/courses.js`, `routes/assignments.js`, `routes/attendance.js`,
-`routes/students.js`, `config/files.js`, `middleware/errorHandler.js`
+Files: `tests/api-tests.js`, `tests/demo-data.js`, `.github/workflows/ci.yml`,
+`middleware/security.js`, `package.json` scripts, `.env.example`, `.gitignore`
 
-What to explain:
-
-- What Node.js and Express are, and `require` / `module.exports`.
-- Middleware and why the order matters: `express.json()`, `express.static()`,
-  the request logger, `loadCourse()`, the error handler.
-- Routing and the REST API (table below), route parameters like `/:courseId`.
-- File upload: `multer` reads the form, GridFS saves the file inside MongoDB.
-- HTTP status codes used: 200, 201, 400, 401, 403, 404, 409, 500.
-
-### Member 5 - Database, security and deployment (Topics 7, 8, 9)
-
-Files: `config/db.js`, `models/*.js`, `routes/auth.js`, `routes/users.js`,
-`middleware/auth.js`, `middleware/courseAccess.js`, `seed.js`, `.env.example`, `.gitignore`
-
-What to explain:
-
-- MongoDB stores documents (like JSON). Mongoose adds a **schema** with rules.
-- `routes/grades.js` + `models/Grade.js` + `config/grading.js`: marks become a letter,
-  and the GPA is (points x credit hours) / credit hours, only from **published** grades.
-- Relations with `ObjectId` + `ref`: a lecture belongs to a subject, a student record
-  has a list of subjects, a student record points to its account.
-- **Authentication**: passwords are hashed with bcrypt; after login the server
-  gives a signed token (JWT) that the browser sends with every request.
-- **Authorization**: `requireLogin`, `requireAdmin`, `requireStaff`, and
-  `canManageCourse()` / `canViewCourse()`: a doctor manages only their subjects,
-  a student sees only the subjects chosen for them.
-- Security risks and how the project handles them (section below).
-- Git, GitHub and deployment (section below).
+- 53 automated end-to-end tests for every role, allowed and refused actions, and security.
+- The CI/CD pipeline (`.github/workflows/ci.yml`) and the health check (`/api/health`).
+- Demo data created through the API.
+- Security: rate limiting, CORS and security headers (`middleware/security.js`).
+- GitHub, Render (deployed by the pipeline after the tests pass) and the environment variables.
 
 ---
 
@@ -199,45 +225,46 @@ What to explain:
 
 | Method | Address              | What it does      | Who can use it |
 | ------ | -------------------- | ----------------- | -------------- |
-| POST   | `/api/auth/register`      | Create a student account (waits for approval) | Everyone              |
-| POST   | `/api/auth/login`         | Sign in (approved accounts only)              | Everyone              |
-| GET    | `/api/auth/me`            | My fresh name, role, faculty and year         | Signed in             |
-| GET    | `/api/students`           | Read all students                             | Admin, instructor, doctor |
-| POST   | `/api/students`           | Create a student                              | Admin, instructor, doctor |
-| PUT    | `/api/students/:id`       | Update a student                              | Admin, instructor, doctor |
-| PUT    | `/api/students/:id/courses` | Choose the subjects a student takes (any year) | Admin, instructor, doctor |
-| DELETE | `/api/students/:id`       | Delete a student                              | Admin only            |
-| GET    | `/api/users`              | List all accounts                             | Admin only            |
-| POST   | `/api/users`              | Add an instructor or a doctor (faculty + subjects) | Admin only       |
-| PUT    | `/api/users/:id`          | Change faculty + subjects (staff) or faculty + year (student) | Admin only |
-| PUT    | `/api/users/:id/approve`  | Approve a student account                     | Admin only            |
-| DELETE | `/api/users/:id`          | Reject / delete an account                    | Admin only            |
-| GET    | `/api/courses`            | My subjects (admin: all)                      | Signed in             |
-| POST   | `/api/courses`            | Create a subject                              | Admin only            |
-| PUT    | `/api/courses/:id`        | Rename a subject or move it to another year / term | Admin only       |
-| DELETE | `/api/courses/:id`        | Delete a subject with its content             | Admin only            |
-| GET    | `/api/courses/:id`        | One subject and its staff                     | Its staff and students |
-| GET    | `/api/courses/:id/lectures` | Lectures of a subject                       | Its staff and students |
-| POST   | `/api/courses/:id/lectures` | Upload a lecture (file and/or link)         | Its staff, admin      |
-| GET    | `/api/lectures/:id/file`  | Download a lecture file                       | Its staff and students |
-| DELETE | `/api/lectures/:id`       | Delete a lecture                              | Its staff, admin      |
-| GET    | `/api/courses/:id/announcements` | Announcements of a subject             | Its staff and students |
-| POST   | `/api/courses/:id/announcements` | Post an announcement                   | Its staff, admin      |
-| DELETE | `/api/announcements/:id`  | Delete an announcement                        | Its staff, admin      |
-| GET    | `/api/courses/:id/assignments` | Assignments (+ my submission / counts)   | Its staff and students |
-| POST   | `/api/courses/:id/assignments` | Give an assignment (optional sheet)      | Its staff, admin      |
-| DELETE | `/api/assignments/:id`    | Delete an assignment and its handed-in work   | Its staff, admin      |
-| POST   | `/api/assignments/:id/submit` | Hand in a file (late if after the deadline) | Its students        |
-| GET    | `/api/assignments/:id/submissions` | Who handed in, with their files      | Its staff, admin      |
-| PUT    | `/api/submissions/:id`    | Give a mark and feedback                      | Its staff, admin      |
-| GET    | `/api/courses/:id/attendance` | Sessions + totals (student: my own)       | Its staff and students |
-| POST   | `/api/courses/:id/attendance` | Record who came to a lecture / section    | Its staff, admin      |
-| DELETE | `/api/attendance/:id`     | Delete a session                              | Its staff, admin      |
-| GET    | `/api/courses/:id/grades` | Grade sheet (student: my grade if published)  | Its staff and students |
-| PUT    | `/api/courses/:id/grades/:studentId` | Save marks (instructor: coursework only) | Its staff, admin |
-| PUT    | `/api/courses/:id/publish` | Show / hide grades to students               | Its doctor, admin     |
-| GET    | `/api/grades/me`          | My transcript and GPA                         | Student               |
-| GET    | `/api/students/:id/transcript` | A student's transcript and GPA           | Admin, instructor, doctor |
+| GET    | `/api/health`                | Is the server and database alive? (no version, no token) | Everyone |
+| POST   | `/api/v1/auth/register`      | Create a student account (waits for approval) | Everyone              |
+| POST   | `/api/v1/auth/login`         | Sign in (approved accounts only)              | Everyone              |
+| GET    | `/api/v1/auth/me`            | My fresh name, role, faculty and year         | Signed in             |
+| GET    | `/api/v1/students`           | Read all students                             | Admin, instructor, doctor |
+| POST   | `/api/v1/students`           | Create a student                              | Admin, instructor, doctor |
+| PUT    | `/api/v1/students/:id`       | Update a student                              | Admin, instructor, doctor |
+| PUT    | `/api/v1/students/:id/courses` | Choose the subjects a student takes (any year) | Admin, instructor, doctor |
+| DELETE | `/api/v1/students/:id`       | Delete a student                              | Admin only            |
+| GET    | `/api/v1/users`              | List all accounts                             | Admin only            |
+| POST   | `/api/v1/users`              | Add an instructor or a doctor (faculty + subjects) | Admin only       |
+| PUT    | `/api/v1/users/:id`          | Change faculty + subjects (staff) or faculty + year (student) | Admin only |
+| PUT    | `/api/v1/users/:id/approve`  | Approve a student account                     | Admin only            |
+| DELETE | `/api/v1/users/:id`          | Reject / delete an account                    | Admin only            |
+| GET    | `/api/v1/courses`            | My subjects (admin: all)                      | Signed in             |
+| POST   | `/api/v1/courses`            | Create a subject                              | Admin only            |
+| PUT    | `/api/v1/courses/:id`        | Rename a subject or move it to another year / term | Admin only       |
+| DELETE | `/api/v1/courses/:id`        | Delete a subject with its content             | Admin only            |
+| GET    | `/api/v1/courses/:id`        | One subject and its staff                     | Its staff and students |
+| GET    | `/api/v1/courses/:id/lectures` | Lectures of a subject                       | Its staff and students |
+| POST   | `/api/v1/courses/:id/lectures` | Upload a lecture (file and/or link)         | Its staff, admin      |
+| GET    | `/api/v1/lectures/:id/file`  | Download a lecture file                       | Its staff and students |
+| DELETE | `/api/v1/lectures/:id`       | Delete a lecture                              | Its staff, admin      |
+| GET    | `/api/v1/courses/:id/announcements` | Announcements of a subject             | Its staff and students |
+| POST   | `/api/v1/courses/:id/announcements` | Post an announcement                   | Its staff, admin      |
+| DELETE | `/api/v1/announcements/:id`  | Delete an announcement                        | Its staff, admin      |
+| GET    | `/api/v1/courses/:id/assignments` | Assignments (+ my submission / counts)   | Its staff and students |
+| POST   | `/api/v1/courses/:id/assignments` | Give an assignment (optional sheet)      | Its staff, admin      |
+| DELETE | `/api/v1/assignments/:id`    | Delete an assignment and its handed-in work   | Its staff, admin      |
+| POST   | `/api/v1/assignments/:id/submit` | Hand in a file (late if after the deadline) | Its students        |
+| GET    | `/api/v1/assignments/:id/submissions` | Who handed in, with their files      | Its staff, admin      |
+| PUT    | `/api/v1/submissions/:id`    | Give a mark and feedback                      | Its staff, admin      |
+| GET    | `/api/v1/courses/:id/attendance` | Sessions + totals (student: my own)       | Its staff and students |
+| POST   | `/api/v1/courses/:id/attendance` | Record who came to a lecture / section    | Its staff, admin      |
+| DELETE | `/api/v1/attendance/:id`     | Delete a session                              | Its staff, admin      |
+| GET    | `/api/v1/courses/:id/grades` | Grade sheet (student: my grade if published)  | Its staff and students |
+| PUT    | `/api/v1/courses/:id/grades/:studentId` | Save marks (instructor: coursework only) | Its staff, admin |
+| PUT    | `/api/v1/courses/:id/publish` | Show / hide grades to students               | Its doctor, admin     |
+| GET    | `/api/v1/grades/me`          | My transcript and GPA                         | Student               |
+| GET    | `/api/v1/students/:id/transcript` | A student's transcript and GPA           | Admin, instructor, doctor |
 
 ## Who does what
 
@@ -320,13 +347,18 @@ the user allows the microphone.
 | Risk                          | What the project does                                                        |
 | ----------------------------- | ---------------------------------------------------------------------------- |
 | Stolen passwords              | Passwords are hashed with bcrypt, never saved as plain text                  |
-| Using the API without login   | Every `/api/students` route needs a valid token (`requireLogin`)             |
+| Using the API without login   | Every `/api/v1/students` route needs a valid token (`requireLogin`)             |
 | A normal user deleting data   | The server checks the role (`requireAdmin`), not only the hidden button      |
 | A user making themselves admin | Register always creates an unapproved `student`; role and approval are never read from the request |
 | XSS (scripts inside a name)   | The page writes data with `textContent`, so HTML is shown as plain text      |
 | NoSQL injection               | Login converts the input to text; Mongoose schemas check every field's type  |
 | Bad data                      | Checked twice: in the browser and again by the Mongoose schema               |
 | Secrets on GitHub             | `.env` is in `.gitignore`; the token secret is not written in the code       |
+| Password guessing             | At most 10 wrong sign-in tries every 15 minutes per IP address (429 after)   |
+| Too many requests (abuse)     | At most 1000 API requests every 15 minutes per IP address                    |
+| Other websites calling our API | Strict CORS: only the sites in `CORS_ORIGINS` get permission                 |
+| Injected scripts, clickjacking | helmet security headers: Content Security Policy, X-Frame-Options, nosniff, ... |
+| Very large requests           | JSON bodies are limited to 1 MB, files to 20 MB                             |
 
 Before putting the project online: set your own `JWT_SECRET`, `ADMIN_EMAIL` and
 `ADMIN_PASSWORD`, and remove the demo account note from `public/index.html`.
@@ -344,4 +376,10 @@ Before putting the project online: set your own `JWT_SECRET`, `ADMIN_EMAIL` and
    GitHub repository with build command `npm install` and start command `npm start`.
 4. **Settings** - in Render add the environment variables `MONGO_URI`, `JWT_SECRET`,
    `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
-5. Open the address Render gives you. The app is online.
+5. In Render set **Health Check Path** to `/api/health` and **Auto-Deploy** to *Off*.
+6. In Render copy the **Deploy Hook** address. On GitHub add it as the secret
+   `RENDER_DEPLOY_HOOK` (Settings -> Secrets and variables -> Actions).
+7. Now every push to `main` runs the pipeline in `.github/workflows/ci.yml`: it starts the app
+   with a test MongoDB, adds the demo data, runs the 53 tests, and only if they all pass it
+   tells Render to deploy. Pull requests run the tests too.
+8. Open the address Render gives you. The app is online.
