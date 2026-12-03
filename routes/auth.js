@@ -1,8 +1,8 @@
 // routes/auth.js - create an account and sign in (Topic 8: Authentication)
 //
-//   POST /api/auth/register  -> create a new STUDENT account (waits for the admin)
-//   POST /api/auth/login     -> sign in (only approved accounts)
-//   GET  /api/auth/me        -> who am I? (fresh name, role, faculty and year)
+//   POST /api/v1/auth/register  -> create a new STUDENT account (waits for the admin)
+//   POST /api/v1/auth/login     -> sign in (only approved accounts)
+//   GET  /api/v1/auth/me        -> who am I? (fresh name, role, faculty and year)
 
 const express = require("express");
 const bcrypt = require("bcryptjs");

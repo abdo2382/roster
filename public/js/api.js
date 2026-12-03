@@ -3,6 +3,9 @@
 // The faculty of the university (the server has the same list in config/departments.js)
 const DEPARTMENTS = ['Computer Science'];
 
+// Every API address starts with this (version 1 of our API)
+const API_BASE = '/api/v1';
+
 // ---------- Talking to the server ----------
 
 // Sends a request to our back-end and returns the JSON answer.
@@ -23,7 +26,7 @@ async function api(path, method = 'GET', body) {
 
   let response;
   try {
-    response = await fetch('/api' + path, options);
+    response = await fetch(API_BASE + path, options);
   } catch (error) {
     throw new Error('Cannot reach the server. Check that it is running.');
   }
@@ -37,7 +40,7 @@ async function apiUpload(path, formData) {
   const token = localStorage.getItem('token');
   let response;
   try {
-    response = await fetch('/api' + path, {
+    response = await fetch(API_BASE + path, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + token },
       body: formData,
@@ -63,7 +66,7 @@ async function readAnswer(response, token) {
 // Downloads a protected file. A normal link cannot send our token,
 // so we fetch the file, turn it into a temporary link and click it.
 async function downloadFile(path, fileName) {
-  const response = await fetch('/api' + path, {
+  const response = await fetch(API_BASE + path, {
     headers: { Authorization: 'Bearer ' + localStorage.getItem('token') },
   });
   if (!response.ok) {

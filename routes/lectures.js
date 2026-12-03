@@ -1,7 +1,7 @@
 // routes/lectures.js - one lecture
 //
-//   GET    /api/lectures/:id/file  -> download the lecture file   (anyone who can see the subject)
-//   DELETE /api/lectures/:id       -> delete the lecture          (the subject's staff, admin)
+//   GET    /api/v1/lectures/:id/file  -> download the lecture file   (anyone who can see the subject)
+//   DELETE /api/v1/lectures/:id       -> delete the lecture          (the subject's staff, admin)
 
 const express = require('express');
 const Lecture = require('../models/Lecture');

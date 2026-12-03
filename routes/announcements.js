@@ -1,6 +1,6 @@
 // routes/announcements.js - one announcement
 //
-//   DELETE /api/announcements/:id  -> delete an announcement   (the subject's staff, admin)
+//   DELETE /api/v1/announcements/:id  -> delete an announcement   (the subject's staff, admin)
 //
 // Reading and posting announcements happens inside a subject (routes/courses.js),
 // because students see announcements only on the page of each subject.

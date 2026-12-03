@@ -1,9 +1,9 @@
 // routes/attendance.js - who came to each lecture and section
 //
-//   GET    /api/courses/:courseId/attendance  -> staff: every session + each student's total
+//   GET    /api/v1/courses/:courseId/attendance  -> staff: every session + each student's total
 //                                                student: my own attendance
-//   POST   /api/courses/:courseId/attendance  -> record a session              (its staff)
-//   DELETE /api/attendance/:id                -> delete a session              (its staff)
+//   POST   /api/v1/courses/:courseId/attendance  -> record a session              (its staff)
+//   DELETE /api/v1/attendance/:id                -> delete a session              (its staff)
 
 const express = require('express');
 const Course = require('../models/Course');

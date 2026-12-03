@@ -1,14 +1,14 @@
 // routes/courses.js - subjects, their lectures and their announcements
 //
-//   GET    /api/courses                          -> the subjects I can see
-//   POST   /api/courses                          -> create a subject            (admin)
-//   PUT    /api/courses/:courseId                -> change a subject            (admin)
-//   DELETE /api/courses/:courseId                -> delete a subject and all its content (admin)
-//   GET    /api/courses/:courseId                -> one subject + its staff
-//   GET    /api/courses/:courseId/lectures       -> lectures of a subject
-//   POST   /api/courses/:courseId/lectures       -> upload a lecture            (its staff, admin)
-//   GET    /api/courses/:courseId/announcements  -> announcements of a subject
-//   POST   /api/courses/:courseId/announcements  -> post an announcement        (its staff, admin)
+//   GET    /api/v1/courses                          -> the subjects I can see
+//   POST   /api/v1/courses                          -> create a subject            (admin)
+//   PUT    /api/v1/courses/:courseId                -> change a subject            (admin)
+//   DELETE /api/v1/courses/:courseId                -> delete a subject and all its content (admin)
+//   GET    /api/v1/courses/:courseId                -> one subject + its staff
+//   GET    /api/v1/courses/:courseId/lectures       -> lectures of a subject
+//   POST   /api/v1/courses/:courseId/lectures       -> upload a lecture            (its staff, admin)
+//   GET    /api/v1/courses/:courseId/announcements  -> announcements of a subject
+//   POST   /api/v1/courses/:courseId/announcements  -> post an announcement        (its staff, admin)
 
 const express = require('express');
 const Course = require('../models/Course');
