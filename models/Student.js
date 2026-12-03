@@ -79,4 +79,9 @@ studentSchema.statics.deleteWithRecords = async function (student) {
 };
 
 // A model gives us the database commands: Student.find(), Student.create(), ...
+// Indexes make the most common searches fast (like the index at the back of a book)
+studentSchema.index({ user: 1 });    // find the record of a signed-in student
+studentSchema.index({ courses: 1 }); // the students of one subject
+studentSchema.index({ name: 1 });    // the list is sorted by name
+
 module.exports = mongoose.model('Student', studentSchema);

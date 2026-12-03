@@ -28,4 +28,8 @@ const submissionSchema = new mongoose.Schema(
 // A student hands in one file per assignment (handing in again replaces it)
 submissionSchema.index({ assignment: 1, student: 1 }, { unique: true });
 
+// More indexes: work to mark in a subject, and everything one student handed in
+submissionSchema.index({ course: 1, mark: 1 });
+submissionSchema.index({ student: 1 });
+
 module.exports = mongoose.model('Submission', submissionSchema);

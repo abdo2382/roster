@@ -66,4 +66,7 @@ gradeSchema.statics.updateStudentGpa = async function (studentId) {
   if (gpa !== null) await mongoose.model('Student').updateOne({ _id: studentId }, { gpa });
 };
 
+// Index: one student's transcript
+gradeSchema.index({ student: 1 });
+
 module.exports = mongoose.model('Grade', gradeSchema);

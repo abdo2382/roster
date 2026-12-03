@@ -31,4 +31,7 @@ const lectureSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Index: the lectures of one subject, oldest first
+lectureSchema.index({ course: 1, createdAt: 1 });
+
 module.exports = mongoose.model('Lecture', lectureSchema);
